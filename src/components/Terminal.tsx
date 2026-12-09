@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX } from "react";
+import { useEffect, useRef, useState, type JSX, type ReactNode } from "react";
 import { useInView, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
 
@@ -16,6 +16,10 @@ interface VisibleEntry {
 interface TerminalProps {
   title?: string;
   lines: TerminalLine[];
+  /** Optional section heading rendered inside the card (keeps the <h2> accessible). */
+  headingEyebrow?: string;
+  headingTitle?: ReactNode;
+  headingBlurb?: string;
   className?: string;
 }
 
@@ -56,7 +60,14 @@ function buildCompletedEntries(lines: TerminalLine[]): VisibleEntry[] {
  * into view (prompts are natural questions, rendered as assistant-style
  * response blocks). No input, no prompting system — functional animation.
  */
-export function Terminal({ title = "terminal", lines, className }: TerminalProps): JSX.Element {
+export function Terminal({
+  title = "terminal",
+  lines,
+  headingEyebrow,
+  headingTitle,
+  headingBlurb,
+  className,
+}: TerminalProps): JSX.Element {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const inView = useInView(wrapperRef, { once: true, margin: "-80px" });
@@ -188,10 +199,24 @@ export function Terminal({ title = "terminal", lines, className }: TerminalProps
         </span>
       </div>
 
+      {headingTitle && (
+        <div className="border-b border-white/10 px-5 py-5">
+          {headingEyebrow && (
+            <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-cyan-300/80">{headingEyebrow}</p>
+          )}
+          <h2 className="mt-2 font-display text-3xl font-bold uppercase leading-tight tracking-wide text-slate-50 sm:text-4xl">
+            {headingTitle}
+          </h2>
+          {headingBlurb && (
+            <p className="mt-2 max-w-xl font-sans text-sm leading-relaxed text-slate-400">{headingBlurb}</p>
+          )}
+        </div>
+      )}
+
       {/* Scrollable transcript */}
       <div
         ref={bodyRef}
-        className="h-[420px] overflow-y-auto scroll-smooth p-4 font-mono text-sm leading-relaxed sm:h-[560px] sm:p-5 sm:text-base"
+        className="h-[360px] overflow-y-auto scroll-smooth p-4 font-mono text-sm leading-relaxed sm:h-[480px] sm:p-5 sm:text-base"
       >
         <div aria-hidden="true">
           {/* Welcome panel with ASCII wordmark */}

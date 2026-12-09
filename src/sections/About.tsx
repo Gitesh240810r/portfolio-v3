@@ -1,11 +1,11 @@
 import { principles } from "@/data/content";
-import { Container, SectionHeader } from "@/components/ui/Section";
+import { Container } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { Terminal as TerminalWindow } from "@/components/Terminal";
 
-// The About section *is* the terminal: intro, principles, toolkit, services
-// and contact run inside it as a scripted, animation-only CLI session.
-// Prompts are natural questions — readable content, not shell commands.
+// The About section *is* the terminal — heading included. Intro, principles,
+// toolkit, services and contact run inside it as a scripted, animation-only
+// CLI session with natural-question prompts (readable, not commands).
 const aboutLines = [
   {
     prompt: "who are you?",
@@ -41,21 +41,20 @@ export function About() {
   return (
     <section id="about" className="scroll-mt-24 py-24 sm:py-32">
       <Container>
-        <SectionHeader
-          index="01"
-          eyebrow="About"
-          title={
-            <>
-              Engineer first,
-              <br />
-              <span className="text-accent">designer</span> second
-            </>
-          }
-          blurb="I'm a software engineering student who takes freelance projects end to end — scoping, building, and handing over code your next developer can actually read."
-        />
-
         <Reveal variant="up">
-          <TerminalWindow title="gitesh@portfolio: ~" lines={aboutLines} />
+          <TerminalWindow
+            title="gitesh@portfolio: ~"
+            headingEyebrow="01 · About"
+            headingTitle={
+              <>
+                Engineer first,
+                <br />
+                <span className="text-cyan-300">designer</span> second
+              </>
+            }
+            headingBlurb="I'm a software engineering student who takes freelance projects end to end — scoping, building, and handing over code your next developer can actually read."
+            lines={aboutLines}
+          />
         </Reveal>
       </Container>
     </section>
