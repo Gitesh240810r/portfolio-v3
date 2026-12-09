@@ -30,7 +30,7 @@ export function DotPattern({
   return (
     <svg
       aria-hidden="true"
-      className={cn("pointer-events-none absolute inset-0 h-full w-full text-slate-400/40", className)}
+      className={cn("pointer-events-none absolute inset-0 h-full w-full text-muted/40", className)}
       {...props}
     >
       <defs>

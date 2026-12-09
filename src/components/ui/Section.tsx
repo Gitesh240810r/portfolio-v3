@@ -6,7 +6,7 @@ export function Container({ children, className }: { children: ReactNode; classN
   return <div className={cn("mx-auto w-full max-w-6xl px-5 sm:px-8", className)}>{children}</div>;
 }
 
-export function Eyebrow({ index, label, className }: { index: string; label: string; className?: string }) {
+function Eyebrow({ index, label, className }: { index: string; label: string; className?: string }) {
   return (
     <span
       className={cn(
@@ -14,7 +14,7 @@ export function Eyebrow({ index, label, className }: { index: string; label: str
         className,
       )}
     >
-      <span className="text-slate-500">{index}</span>
+      <span className="text-muted">{index}</span>
       <span aria-hidden="true" className="h-px w-6 bg-accent/60" />
       {label}
     </span>
@@ -32,7 +32,7 @@ export function SectionHeader({ index, eyebrow, title, blurb }: SectionHeaderPro
   return (
     <Reveal className="mb-12 max-w-2xl sm:mb-16">
       <Eyebrow index={index} label={eyebrow} className="mb-4" />
-      <h2 className="font-display text-4xl font-bold uppercase leading-[1.05] tracking-wide text-slate-50 sm:text-5xl">
+      <h2 className="font-display text-4xl font-bold uppercase leading-[1.05] tracking-wide text-fg sm:text-5xl">
         {title}
       </h2>
       {blurb && <p className="mt-4 leading-relaxed text-mist">{blurb}</p>}

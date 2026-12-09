@@ -90,7 +90,6 @@ export interface Project {
   description: string;
   longDescription: string;
   tech: string[];
-  liveUrl?: string;
   repoUrl?: string;
 }
 
@@ -110,7 +109,6 @@ export const projects: Project[] = [
     longDescription:
       "Built for an independent contractor who outgrew spreadsheets. TaskFlow tracks tasks per client, logs billable time with one click, and exports timesheets as CSV. React + TypeScript frontend, local-first storage with an API sync layer, and a fully keyboard-navigable interface.",
     tech: ["React", "TypeScript", "Tailwind CSS", "LocalStorage"],
-    liveUrl: "#",
     repoUrl: `${REPO}/taskflow`,
   },
   {
@@ -125,7 +123,6 @@ export const projects: Project[] = [
     longDescription:
       "Packaged as a starter kit for engineers entering freelancing. Includes a token-based design system, Radix-powered dialogs, lazy-loaded Three.js, and a config-first content model so buyers only edit one file.",
     tech: ["Vite", "React", "Three.js", "Radix UI"],
-    liveUrl: "#",
     repoUrl: `${REPO}/devfolio`,
   },
   {
@@ -154,7 +151,6 @@ export const projects: Project[] = [
     longDescription:
       "A small, well-tested API designed as a headless CMS for personal sites. Prisma models the data, JWT protects admin routes, express-rate-limit blunts abuse, and every payload is validated with Zod before it touches the database.",
     tech: ["Express", "PostgreSQL", "Prisma", "JWT", "Zod"],
-    liveUrl: "#",
     repoUrl: `${REPO}/portfolio-api`,
   },
 ];

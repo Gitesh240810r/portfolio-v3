@@ -25,9 +25,9 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
     <div
       ref={ref}
       className={cn(
-        "group flex h-full flex-col rounded-xl border border-white/10 bg-ink-900 p-6 transition-all duration-300 hover:border-accent/50",
+        "group flex h-full flex-col rounded-xl border border-line/10 bg-panel p-6 transition-all duration-300 hover:border-accent/50",
         slotHover[index % slotHover.length],
-        skill.featured && "border-accent/30 bg-gradient-to-br from-ink-900 to-accent-deep/10 md:col-span-2",
+        skill.featured && "border-accent/30 bg-gradient-to-br from-panel to-accent-deep/10",
       )}
     >
       <div className="flex items-start justify-between">
@@ -36,24 +36,24 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
         </span>
         <span className="font-mono text-lg font-bold text-accent-soft">
           {skill.level}
-          <span className="text-xs text-slate-500">%</span>
+          <span className="text-xs text-muted">%</span>
         </span>
       </div>
 
-      <h3 className="mt-5 font-display text-2xl font-bold uppercase tracking-wide text-slate-50">
+      <h3 className="mt-5 font-display text-2xl font-bold uppercase tracking-wide text-fg">
         {skill.name}
       </h3>
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500">{skill.category}</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">{skill.category}</p>
 
       <p className="mt-3 flex-1 text-sm leading-relaxed text-mist">{skill.summary}</p>
       {skill.featured && (
-        <p className="mt-3 border-t border-white/10 pt-3 text-sm leading-relaxed text-slate-300">
+        <p className="mt-3 border-t border-line/10 pt-3 text-sm leading-relaxed text-mist">
           {skill.details}
         </p>
       )}
 
       <div
-        className="mt-5 h-1 overflow-hidden rounded-full bg-white/10"
+        className="mt-5 h-1 overflow-hidden rounded-full bg-fill/10"
         role="progressbar"
         aria-valuenow={skill.level}
         aria-valuemin={0}
@@ -73,10 +73,10 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
 
 export function Skills() {
   return (
-    <section id="skills" className="scroll-mt-24 border-t border-white/10 bg-ink-900/40 py-24 sm:py-32">
+    <section id="skills" className="scroll-mt-24 border-t border-line/10 bg-panel/40 py-24 sm:py-32">
       <Container>
         <SectionHeader
-          index="02"
+          index="03"
           eyebrow="Skills"
           title={
             <>
@@ -88,15 +88,20 @@ export function Skills() {
 
         <div className="grid gap-5 md:grid-cols-3">
           {skills.map((skill, i) => (
-            <Reveal key={skill.id} delay={(i % 3) * 0.08} variant={i % 2 === 0 ? "up" : "fade"}>
+            <Reveal
+              key={skill.id}
+              delay={(i % 3) * 0.08}
+              variant={i % 2 === 0 ? "up" : "fade"}
+              className={skill.featured ? "md:col-span-2" : undefined}
+            >
               <SkillCard skill={skill} index={i} />
             </Reveal>
           ))}
 
           <Reveal delay={0.16} variant="fade">
-            <div className="flex h-full flex-col items-start justify-center rounded-xl border border-dashed border-white/15 p-6 transition-colors hover:border-accent/50">
+            <div className="flex h-full flex-col items-start justify-center rounded-xl border border-dashed border-line/15 p-6 transition-colors hover:border-accent/50">
               <Rocket className="h-6 w-6 text-accent" aria-hidden="true" />
-              <h3 className="mt-4 font-display text-2xl font-bold uppercase tracking-wide text-slate-50">
+              <h3 className="mt-4 font-display text-2xl font-bold uppercase tracking-wide text-fg">
                 Always learning
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-mist">

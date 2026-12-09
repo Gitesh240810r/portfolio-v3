@@ -1,32 +1,34 @@
-# React + TypeScript + Vite
+# Portfolio v3 — dark product-lab
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+One-page portfolio for a student software engineer offering freelance web work.
+Dark-first with a full light theme, built from scratch in a fresh repo.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Vite + React 19 + TypeScript
+- Tailwind CSS 3 (design tokens in `tailwind.config.js` + CSS variables in `src/index.css`)
+- Motion (`motion/react`) for scroll reveals, nav locator, dialogs
+- Three.js via React Three Fiber — lazy-loaded hero hologram + particle backdrop
+- Radix UI Dialog for project case studies
+- Magic UI components adapted to Tailwind v3: Marquee, DotPattern, BorderBeam, NumberTicker (`src/components/magic/`)
+- Fonts installed locally via Fontsource: Audiowide (cyber display), Oxanium (headings),
+  Poppins (body), JetBrains Mono (labels). Envato Elements fonts are subscription-licensed,
+  so these are the closest free OFL equivalents.
 
-## React Compiler
+## Run
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev     # http://localhost:5173/
+npm run build   # typecheck + production build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Make it yours
+
+Everything personal lives in two files:
+
+- `src/config/site.ts` — name, email, socials, stats, tech strip
+- `src/data/content.ts` — skills, projects, principles (all placeholder copy marked REPLACE)
+
+Sections: Hero · About (interactive terminal) · Services · Skills · Projects · Contact.
+Theme toggle persists in `localStorage` (`portfolio-v3-theme`); dark is the default.

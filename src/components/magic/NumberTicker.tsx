@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ComponentPropsWithoutRef } from "react";
-import { useInView, useMotionValue, useSpring } from "motion/react";
+import { useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { cn } from "@/lib/cn";
 
 /**
@@ -24,6 +24,7 @@ export function NumberTicker({
   ...props
 }: NumberTickerProps) {
   const ref = useRef<HTMLSpanElement>(null);
+  const reduceMotion = useReducedMotion();
   const motionValue = useMotionValue(direction === "down" ? value : startValue);
   const springValue = useSpring(motionValue, { damping: 60, stiffness: 100 });
   const isInView = useInView(ref, { once: true, margin: "0px" });
@@ -40,9 +41,21 @@ export function NumberTicker({
     };
   }, [motionValue, isInView, delay, value, direction, startValue]);
 
+  // Reduced motion: MotionConfig doesn't govern JS springs, so set the final value directly.
+  useEffect(() => {
+    if (reduceMotion && ref.current) {
+      ref.current.textContent = Intl.NumberFormat("en-US", {
+        minimumFractionDigits: decimalPlaces,
+        maximumFractionDigits: decimalPlaces,
+      }).format(direction === "down" ? startValue : value);
+    }
+  }, [reduceMotion, value, direction, startValue, decimalPlaces]);
+
   useEffect(
     () =>
-      springValue.on("change", (latest) => {
+      reduceMotion
+        ? undefined
+        : springValue.on("change", (latest) => {
         if (ref.current) {
           ref.current.textContent = Intl.NumberFormat("en-US", {
             minimumFractionDigits: decimalPlaces,

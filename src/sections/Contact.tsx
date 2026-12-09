@@ -12,9 +12,9 @@ const channels = [
 ];
 
 const inputClass =
-  "w-full rounded-md border border-white/10 bg-ink-850 px-4 py-3 text-slate-100 placeholder:text-slate-600 transition-colors focus:border-accent focus:outline-none";
+  "w-full rounded-md border border-line/10 bg-raised px-4 py-3 text-fg placeholder:text-muted transition-colors focus:border-accent focus:outline-none";
 
-const labelClass = "mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-slate-400";
+const labelClass = "mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted";
 
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
 
@@ -47,10 +47,10 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="scroll-mt-24 border-t border-white/10 bg-ink-900/40 py-24 sm:py-32">
+    <section id="contact" className="scroll-mt-24 border-t border-line/10 bg-panel/40 py-24 sm:py-32">
       <Container>
         <SectionHeader
-          index="04"
+          index="05"
           eyebrow="Contact"
           title={
             <>
@@ -69,19 +69,19 @@ export function Contact() {
                   href={c.href}
                   target={c.href.startsWith("http") ? "_blank" : undefined}
                   rel="noreferrer"
-                  className="group flex items-center gap-4 rounded-lg border border-white/10 bg-ink-900 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/60"
+                  className="group flex items-center gap-4 rounded-lg border border-line/10 bg-panel p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/60"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-accent/30 bg-accent/10 text-accent">
                     <c.icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500">
+                    <span className="block font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
                       {c.label}
                     </span>
-                    <span className="block truncate font-mono text-sm text-slate-100">{c.value}</span>
+                    <span className="block truncate font-mono text-sm text-fg">{c.value}</span>
                   </span>
                   <ArrowUpRight
-                    className="ml-auto h-4 w-4 shrink-0 text-slate-500 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-soft"
+                    className="ml-auto h-4 w-4 shrink-0 text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-soft"
                     aria-hidden="true"
                   />
                 </a>
@@ -92,7 +92,7 @@ export function Contact() {
               <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-accent-soft">
                 <Clock className="h-4 w-4" aria-hidden="true" /> Typical response
               </p>
-              <p className="mt-2 font-display text-3xl font-bold uppercase tracking-wide text-slate-50">
+              <p className="mt-2 font-display text-3xl font-bold uppercase tracking-wide text-fg">
                 {site.responseTime}
               </p>
               <p className="mt-3 flex items-center gap-2 text-sm text-mist">
@@ -102,7 +102,7 @@ export function Contact() {
           </Reveal>
 
           <Reveal variant="right" delay={0.1} className="lg:col-span-7">
-            <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-white/10 bg-ink-900 p-6 sm:p-8">
+            <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-line/10 bg-panel p-6 sm:p-8">
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="cf-name" className={labelClass}>Your name *</label>
@@ -112,6 +112,7 @@ export function Contact() {
                     type="text"
                     autoComplete="name"
                     placeholder="Ada Lovelace"
+                    aria-required="true"
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? "cf-name-error" : undefined}
                     className={cn(inputClass, errors.name && "border-red-400/70")}
@@ -126,6 +127,7 @@ export function Contact() {
                     type="email"
                     autoComplete="email"
                     placeholder="you@company.com"
+                    aria-required="true"
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? "cf-email-error" : undefined}
                     className={cn(inputClass, errors.email && "border-red-400/70")}
@@ -144,7 +146,7 @@ export function Contact() {
                     <option>CLI / automation tool</option>
                     <option>Something else</option>
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
                 </div>
               </div>
 
@@ -155,6 +157,7 @@ export function Contact() {
                   name="message"
                   rows={5}
                   placeholder="What are we building, for whom, and by when?"
+                  aria-required="true"
                   aria-invalid={Boolean(errors.message)}
                   aria-describedby={errors.message ? "cf-message-error" : undefined}
                   className={cn(inputClass, "resize-y", errors.message && "border-red-400/70")}
@@ -164,7 +167,7 @@ export function Contact() {
 
               <button
                 type="submit"
-                className="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-6 py-3.5 font-semibold text-ink-950 transition-colors hover:bg-accent-soft sm:w-auto"
+                className="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-6 py-3.5 font-semibold text-slate-950 transition-colors hover:bg-accent-soft sm:w-auto"
               >
                 Compose email
                 <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
@@ -177,7 +180,7 @@ export function Contact() {
                   write to <span className="font-mono">{site.email}</span> directly.
                 </p>
               )}
-              <p className="mt-4 text-xs text-slate-500">
+              <p className="mt-4 text-xs text-muted">
                 No tracking, no newsletter list — the form opens your own email app.
               </p>
             </form>

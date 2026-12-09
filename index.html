@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark" style="background-color: #05070b">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link
@@ -13,6 +13,18 @@
       content="Gitesh — software engineer building clean, fast, maintainable web products. Available for freelance work in React, TypeScript, and Node.js."
     />
     <title>Gitesh — Software Engineer</title>
+    <script>
+      // Apply the saved theme before first paint (default: dark) to avoid a flash.
+      try {
+        var t = localStorage.getItem("portfolio-v3-theme");
+        var dark = t !== "light";
+        if (dark) document.documentElement.classList.add("dark");
+        document.documentElement.style.backgroundColor = dark ? "#05070b" : "#f8fafc";
+      } catch (e) {
+        document.documentElement.classList.add("dark");
+        document.documentElement.style.backgroundColor = "#05070b";
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

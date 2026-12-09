@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "project": {
+    "name": "portfolio-v3",
+    "productType": null,
+    "stack": [
+      "react",
+      "tailwind-v3",
+      "vite"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "src/index.css"
+    ],
+    "components": [
+      "src/components/ui"
+    ],
+    "assets": [],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "light-and-dark",
+    "colors": {
+      "--c-muted": {
+        "value": "148 163 184",
+        "source": "src/index.css"
+      },
+      "--c-accent-soft": {
+        "value": "125 211 252",
+        "source": "src/index.css"
+      }
+    },
+    "typography": {},
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {},
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [
+      "Reveal",
+      "Section",
+      "SkillIcon"
+    ],
+    "preferredPrimitives": [
+      "radix-ui"
+    ],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [],
+    "avoid": []
+  },
+  "decisions": [
+    {
+      "choice": "Dual theme via CSS-variable tokens in src/index.css (:root light, .dark dark), dark default, persisted in localStorage; pre-paint script in index.html",
+      "date": "2026-12-09",
+      "why": "User-requested light/dark toggle; single component classes serve both themes"
+    },
+    {
+      "choice": "Typography: Orbitron (cyber display, hero/logo), Oxanium (headings), Poppins (body), JetBrains Mono (labels) — installed locally via @fontsource; closest free equivalents to Envato modern-tech faces",
+      "date": "2026-12-09",
+      "why": "User asked for bolder techy/cyberpunk type; Envato fonts are paid license files and cannot be fetched"
+    },
+    {
+      "choice": "Hero 3D: custom React Three Fiber dashboard hologram (panel, chart bars, satellites, orbit ring, particles), lazy-loaded; Hairline 'skyline' figure built as an alternative candidate in ../hairline-hero/",
+      "date": "2026-12-09",
+      "why": "Purpose-built 'web product' metaphor instead of generic geometry; hairline figure is ~40kB single file vs ~900kB three.js chunk"
+    },
+    {
+      "choice": "Backgrounds: custom theme-aware systems kept over 21st.dev catalog picks (Particle Wave / LightSpeed / Retro Grid all require a 21st API key and carry unknown licenses; their concepts were already covered natively). Page: Background3D particles with sine-wave drift + floor grid. Hero: full-section subtle warp tunnel (instanced radial streaks, centred vanishing point), no dashboard panel",
+      "date": "2026-12-09",
+      "why": "User-requested genuine full-hero warp; custom versions are dual-theme aware, reduced-motion safe, lazy-loaded, and license-clean"
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "components.installed",
+      "source": "src/components/ui"
+    },
+    {
+      "fact": "design.colorMode:light-and-dark",
+      "source": "src/index.css"
+    },
+    {
+      "fact": "design.tokens",
+      "source": "src/index.css"
+    },
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:tailwind-v3",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:vite",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-12-09T16:17:32.558Z"
+}

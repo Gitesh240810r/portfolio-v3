@@ -1,4 +1,4 @@
-import { motion, type MotionStyle, type Transition } from "motion/react";
+import { motion, useReducedMotion, type MotionStyle, type Transition } from "motion/react";
 import { cn } from "@/lib/cn";
 
 /**
@@ -33,6 +33,10 @@ export const BorderBeam = ({
   initialOffset = 0,
   borderWidth = 1,
 }: BorderBeamProps) => {
+  // offset-path animation isn't governed by MotionConfig — skip the beam entirely.
+  const reduceMotion = useReducedMotion();
+  if (reduceMotion) return null;
+
   return (
     <div
       className="pointer-events-none absolute inset-0 rounded-[inherit] border border-transparent [border-width:var(--border-beam-width)] [mask-image:linear-gradient(transparent,transparent),linear-gradient(#000,#000)] [mask-composite:intersect] [mask-clip:padding-box,border-box] [-webkit-mask-composite:xor]"

@@ -1,28 +1,31 @@
 /** @type {import('tailwindcss').Config} */
 // Single source of truth for design tokens.
-// Every color/font utility used in JSX must be declared here or in index.css.
+// Theme colors are CSS variables (RGB triples) defined in index.css :root / .dark,
+// so light/dark share every component class — only the variables flip.
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   darkMode: "class",
   theme: {
     extend: {
       colors: {
-        ink: {
-          950: "#05070b", // page background
-          900: "#090d13", // panel
-          850: "#0c121b", // raised panel
-          800: "#111a26", // hover / inset
-        },
+        page: "rgb(var(--c-page) / <alpha-value>)",
+        panel: "rgb(var(--c-panel) / <alpha-value>)",
+        raised: "rgb(var(--c-raised) / <alpha-value>)",
+        fg: "rgb(var(--c-fg) / <alpha-value>)",
+        mist: "rgb(var(--c-mist) / <alpha-value>)",
+        muted: "rgb(var(--c-muted) / <alpha-value>)",
+        line: "rgb(var(--c-line) / <alpha-value>)",
+        fill: "rgb(var(--c-fill) / <alpha-value>)",
         accent: {
-          DEFAULT: "#22d3ee", // cyan — fills, icons, focus
-          soft: "#7dd3fc", // cyan-300 — small text on dark (contrast-safe)
-          deep: "#0891b2", // gradients / glows
+          DEFAULT: "#22d3ee",
+          soft: "rgb(var(--c-accent-soft) / <alpha-value>)",
+          deep: "#0891b2",
         },
-        mist: "#9fb0c3", // secondary text on ink-950 (AA on dark)
       },
       fontFamily: {
-        display: ["Rajdhani", "sans-serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
+        cyber: ["Orbitron", "sans-serif"],
+        display: ["Oxanium", "sans-serif"],
+        sans: ["Poppins", "system-ui", "sans-serif"],
         mono: ["'JetBrains Mono'", "monospace"],
       },
       keyframes: {

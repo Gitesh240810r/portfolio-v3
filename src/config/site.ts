@@ -25,7 +25,7 @@ export const site = {
 // Placeholder stats (REPLACE with real numbers). Suffix/prefix render around NumberTicker.
 export const stats: { value: number; prefix?: string; suffix?: string; label: string }[] = [
   { value: 6, suffix: "+", label: "Projects shipped" },
-  { value: 3, suffix: "", label: "Freelance clients" },
+  { value: 3, label: "Freelance clients" },
   { value: 24, suffix: "h", label: "Typical response time" },
   { value: 100, suffix: "%", label: "Type-checked code" },
 ];
