@@ -5,90 +5,161 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useTheme } from "@/hooks/useTheme";
 
 /**
- * Full-hero hyperspace warp: star streaks radiating from the vanishing point
- * at screen centre, accelerating outward as they recede. Subtle drift by
- * design — copy sits over it. Instanced boxes keep per-frame cost trivial;
- * reduced-motion visitors get a single still frame of laid-out streaks.
+ * Full-hero hyperspace warp.
+ *
+ * Genuine tunnel maths, not scattered dashes: every star lives on one disc
+ * plane, spawns near the vanishing point, and accelerates outward
+ * exponentially (dr/dt ∝ r) so streak length and brightness grow with
+ * distance — the classic jump-to-lightspeed look. Scroll velocity feeds
+ * the same acceleration: flick toward the next section and the warp jumps.
+ * Rendered as tapered 1px line segments with additive blending (dark) so
+ * tails fade instead of ending hard.
  */
+
+const STAR_COUNT = 320;
+const MAX_RADIUS = 9.5;
 
 interface WarpStar {
   angle: number;
   radius: number;
-  speed: number;
+  accel: number; // personal exponential growth rate
   z: number;
+  tint: THREE.Color;
+}
+
+function spawnStar(theme: "dark" | "light"): WarpStar {
+  const darkPalette = ["#ffffff", "#bae6fd", "#7dd3fc", "#e0f2fe"];
+  const lightPalette = ["#0369a1", "#0284c7", "#0891b2", "#075985"];
+  const palette = theme === "dark" ? darkPalette : lightPalette;
+  return {
+    angle: Math.random() * Math.PI * 2,
+    // Log-uniform radius: steady flow through the tunnel mouth.
+    radius: 0.2 * Math.pow(45, Math.random()),
+    accel: 0.35 + Math.random() * 0.4,
+    z: -1.6 - Math.random() * 1.8,
+    tint: new THREE.Color(palette[Math.floor(Math.random() * palette.length)]),
+  };
 }
 
 function WarpField() {
-  const meshRef = useRef<THREE.InstancedMesh>(null);
-  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const linesRef = useRef<THREE.LineSegments>(null);
   const reduceMotion = usePrefersReducedMotion();
   const { theme } = useTheme();
   const isDark = theme === "dark";
+  const scrollVelRef = useRef(0);
 
   const stars = useMemo<WarpStar[]>(
-    () =>
-      Array.from({ length: 240 }, () => ({
-        angle: Math.random() * Math.PI * 2,
-        radius: 0.4 + Math.random() * 7,
-        speed: 0.3 + Math.random() * 0.55,
-        z: -1 - Math.random() * 4.5,
-      })),
-    [],
+    () => Array.from({ length: STAR_COUNT }, () => spawnStar(theme)),
+    // Re-tint on theme change; initial spawn uses the mount theme.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [theme],
   );
 
-  function layout(mesh: THREE.InstancedMesh) {
-    stars.forEach((star, i) => {
-      const x = Math.cos(star.angle) * star.radius;
-      const y = Math.sin(star.angle) * star.radius;
-      dummy.position.set(x, y, star.z);
-      dummy.lookAt(x + Math.cos(star.angle), y + Math.sin(star.angle), star.z);
-      dummy.scale.set(1, 1, 0.12 + star.radius * 0.055);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
+  const geometry = useMemo(() => {
+    const geo = new THREE.BufferGeometry();
+    const positions = new Float32Array(STAR_COUNT * 2 * 3);
+    const colors = new Float32Array(STAR_COUNT * 2 * 3);
+    const posAttr = new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage);
+    const colAttr = new THREE.BufferAttribute(colors, 3).setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute("position", posAttr);
+    geo.setAttribute("color", colAttr);
+    return geo;
+  }, []);
+
+  useEffect(() => {
+    return () => geometry.dispose();
+  }, [geometry]);
+
+  // Track scroll velocity: flicking to the next section should feel like a jump.
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let lastT = performance.now();
+    const onScroll = () => {
+      const now = performance.now();
+      const dt = Math.max(now - lastT, 1);
+      const vel = Math.abs(window.scrollY - lastY) / dt; // px per ms
+      scrollVelRef.current = scrollVelRef.current * 0.6 + vel * 0.4;
+      lastY = window.scrollY;
+      lastT = now;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const tmpColor = useMemo(() => new THREE.Color(), []);
+
+  function writeStar(i: number) {
+    const star = stars[i];
+    const posAttr = geometry.getAttribute("position") as THREE.BufferAttribute;
+    const colAttr = geometry.getAttribute("color") as THREE.BufferAttribute;
+    const positions = posAttr.array as Float32Array;
+    const colors = colAttr.array as Float32Array;
+
+    const cos = Math.cos(star.angle);
+    const sin = Math.sin(star.angle);
+    const length = Math.min(0.08 + star.radius * 0.22, 1.7);
+    const headR = star.radius;
+    const tailR = Math.max(star.radius - length, 0.02);
+
+    positions[i * 6] = cos * headR;
+    positions[i * 6 + 1] = sin * headR;
+    positions[i * 6 + 2] = star.z;
+    positions[i * 6 + 3] = cos * tailR;
+    positions[i * 6 + 4] = sin * tailR;
+    positions[i * 6 + 5] = star.z;
+
+    // Brightness grows with distance; tail fades out (additive in dark,
+    // blended toward the page colour in light so the fade still reads).
+    const bright = 0.15 + Math.min(star.radius / 4.5, 1) * 0.85;
+    tmpColor.copy(star.tint).multiplyScalar(bright);
+    colors[i * 6] = tmpColor.r;
+    colors[i * 6 + 1] = tmpColor.g;
+    colors[i * 6 + 2] = tmpColor.b;
+    if (isDark) {
+      colors[i * 6 + 3] = tmpColor.r * 0.03;
+      colors[i * 6 + 4] = tmpColor.g * 0.03;
+      colors[i * 6 + 5] = tmpColor.b * 0.03;
+    } else {
+      colors[i * 6 + 3] = tmpColor.r * 0.15 + 0.97 * 0.85;
+      colors[i * 6 + 4] = tmpColor.g * 0.15 + 0.98 * 0.85;
+      colors[i * 6 + 5] = tmpColor.b * 0.15 + 0.99 * 0.85;
+    }
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
   }
 
-  // Initial layout + per-instance tint (also the reduced-motion still frame).
+  // Initial layout (also the reduced-motion still frame).
   useEffect(() => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
-    layout(mesh);
-    const color = new THREE.Color();
-    const palette = isDark
-      ? ["#ffffff", "#7dd3fc", "#22d3ee", "#e0f2fe"]
-      : ["#0891b2", "#0284c7", "#0ea5e9", "#0369a1"];
-    stars.forEach((_, i) => mesh.setColorAt(i, color.set(palette[i % palette.length])));
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    // layout is recreated per render; stars/dummy/isDark are the real inputs
+    stars.forEach((_, i) => writeStar(i));
+    // writeStar reads theme/dark from closure; stars already respawn per theme.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dummy, stars, isDark]);
+  }, [stars, isDark]);
 
   useFrame((_, delta) => {
-    const mesh = meshRef.current;
-    if (!mesh || reduceMotion) return;
+    if (reduceMotion) return;
+    // Scroll velocity decays back to drift speed; boost up to ~7x on a flick.
+    scrollVelRef.current *= Math.exp(-delta * 1.6);
+    const boost = 1 + Math.min(scrollVelRef.current / 2.2, 1) * 6;
     stars.forEach((star, i) => {
-      star.radius += delta * star.speed * (0.55 + star.radius * 0.08);
-      if (star.radius > 8.5) {
-        star.angle = Math.random() * Math.PI * 2;
-        star.radius = 0.3 + Math.random() * 0.8;
+      star.radius *= Math.exp(delta * star.accel * boost);
+      if (star.radius > MAX_RADIUS) {
+        Object.assign(star, spawnStar(theme));
+        star.radius = 0.15 + Math.random() * 0.5;
       }
-      const x = Math.cos(star.angle) * star.radius;
-      const y = Math.sin(star.angle) * star.radius;
-      dummy.position.set(x, y, star.z);
-      dummy.lookAt(x + Math.cos(star.angle), y + Math.sin(star.angle), star.z);
-      dummy.scale.set(1, 1, 0.12 + star.radius * 0.055);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+      writeStar(i);
     });
-    mesh.instanceMatrix.needsUpdate = true;
   });
 
   return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, stars.length]} frustumCulled={false}>
-      <boxGeometry args={[0.025, 0.025, 1]} />
-      <meshBasicMaterial color="#ffffff" transparent opacity={0.75} />
-    </instancedMesh>
+    <lineSegments ref={linesRef} geometry={geometry} frustumCulled={false}>
+      <lineBasicMaterial
+        vertexColors
+        transparent
+        opacity={isDark ? 0.85 : 0.6}
+        blending={isDark ? THREE.AdditiveBlending : THREE.NormalBlending}
+        depthWrite={false}
+      />
+    </lineSegments>
   );
 }
 
