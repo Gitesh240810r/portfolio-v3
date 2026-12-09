@@ -1,5 +1,5 @@
 import { Suspense, lazy, useRef } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform, type Variants } from "motion/react";
 import { ArrowRight, Clock, Mail, MapPin } from "lucide-react";
 import { site } from "@/config/site";
 import { Container } from "@/components/ui/Section";
@@ -9,6 +9,12 @@ import { DotPattern } from "@/components/magic/DotPattern";
 // Hyperspace warp is heavy (~900kB three.js) — load after first paint; the
 // dot grid underneath doubles as the loading state.
 const HeroWarp = lazy(() => import("@/components/HeroWarp"));
+
+// Each headline line arrives separately (mixed-type poster lines stagger in).
+const lineVariant: Variants = {
+  hidden: { opacity: 0, y: 26 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+};
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -54,19 +60,25 @@ export function Hero() {
           </span>
         </Reveal>
 
-        <Reveal delay={0.08}>
-          <h1 className="mt-8 text-5xl leading-[1.08] text-fg sm:text-7xl lg:text-8xl">
-            <span className="font-michroma font-normal uppercase tracking-[0.08em]">{site.headlineTop}</span>
-            <br />
-            <span className="font-sans text-[0.92em] font-normal normal-case italic tracking-normal text-accent dark:[text-shadow:0_0_28px_rgba(34,211,238,0.45)]">
-              {site.headlineAccent}
-            </span>
-            <br />
-            <span className="font-chakra text-[0.82em] font-bold uppercase tracking-[0.1em]">
-              {site.headlineBottom}
-            </span>
-          </h1>
-        </Reveal>
+        <motion.h1
+          className="mt-8 text-5xl leading-[1.08] text-fg sm:text-7xl lg:text-8xl"
+          initial="hidden"
+          animate="show"
+          variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } } }}
+        >
+          <motion.span className="block font-michroma font-normal uppercase tracking-[0.08em]" variants={lineVariant}>
+            {site.headlineTop}
+          </motion.span>
+          <motion.span
+            className="block font-sans text-[0.92em] font-normal normal-case italic tracking-normal text-accent dark:[text-shadow:0_0_28px_rgba(34,211,238,0.45)]"
+            variants={lineVariant}
+          >
+            {site.headlineAccent}
+          </motion.span>
+          <motion.span className="block font-chakra text-[0.82em] font-bold uppercase tracking-[0.1em]" variants={lineVariant}>
+            {site.headlineBottom}
+          </motion.span>
+        </motion.h1>
 
         <Reveal delay={0.16}>
           <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-mist">{site.intro}</p>

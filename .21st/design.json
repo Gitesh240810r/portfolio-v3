@@ -73,6 +73,11 @@
       "choice": "Backgrounds: custom theme-aware systems kept over 21st.dev catalog picks (Particle Wave / LightSpeed / Retro Grid all require a 21st API key and carry unknown licenses; their concepts were already covered natively). Page: Background3D particles with sine-wave drift + floor grid. Hero: full-section subtle warp tunnel (instanced radial streaks, centred vanishing point), no dashboard panel",
       "date": "2026-12-09",
       "why": "User-requested genuine full-hero warp; custom versions are dual-theme aware, reduced-motion safe, lazy-loaded, and license-clean"
+    },
+    {
+      "choice": "21st catalog re-checked 2026-12-09 (Particle Wave, LightSpeed, GeometricBlurMesh pages): no source code in page payloads and registry installs return 403 without a 21st API key, licenses unknown. Concepts implemented natively instead: Particle-Wave-style particle field, LightSpeed-style warp tunnel, plus a Contact wireframe globe and pointer-tilt project cards as additional 3D components",
+      "date": "2026-12-09",
+      "why": "Best-fit 3D for this dual-theme site without API-key/license dependency; all custom scenes are lazy, theme-aware, reduced-motion safe"
     }
   ],
   "evidence": [

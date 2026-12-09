@@ -1,10 +1,13 @@
-import { useState, type FormEvent } from "react";
+import { Suspense, lazy, useState, type FormEvent } from "react";
 import { ArrowUpRight, Check, ChevronDown, CircleAlert, Clock, GitBranch, Globe, Mail, MapPin, Send } from "lucide-react";
 import { site } from "@/config/site";
 import { Container, SectionHeader } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/cn";
 import { buildMailto, validateContact, type ContactErrors } from "@/lib/contactForm";
+
+// Lazy: three.js stays out of the main bundle; the globe panel shows after first paint.
+const ContactGlobe = lazy(() => import("@/components/ContactGlobe"));
 
 const channels = [
   { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
@@ -92,6 +95,18 @@ export function Contact() {
               </p>
               <p className="mt-3 flex items-center gap-2 text-sm text-mist">
                 <MapPin className="h-4 w-4 text-accent" aria-hidden="true" /> {site.location}
+              </p>
+            </div>
+
+            <div className="mt-6 rounded-xl border border-line/10 bg-panel p-4">
+              <div className="relative h-52">
+                <Suspense fallback={null}>
+                  <ContactGlobe className="absolute inset-0" />
+                </Suspense>
+              </div>
+              <p className="flex items-center justify-center gap-2 pt-2 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+                <Globe className="h-4 w-4 text-accent" aria-hidden="true" />
+                Remote · Worldwide · Async-first
               </p>
             </div>
           </Reveal>

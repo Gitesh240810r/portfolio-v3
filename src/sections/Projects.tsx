@@ -7,6 +7,7 @@ import { BorderBeam } from "@/components/magic/BorderBeam";
 import { ProjectVisual } from "@/components/ProjectVisual";
 import { ProjectDialog } from "@/components/ProjectDialog";
 import { TechChips } from "@/components/ui/TechChips";
+import { Tilt } from "@/components/ui/Tilt";
 
 // Uniform card sizes (requested), but each card still gets its own hover motion.
 const restHover = ["hover:-translate-y-1", "hover:scale-[1.01]", "hover:shadow-none"];
@@ -79,6 +80,7 @@ export function Projects() {
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           {rest.map((project, i) => (
             <Reveal key={project.id} delay={i * 0.07} variant="up" className="h-full">
+              <Tilt className="h-full">
               <article
                 className={`group relative flex h-full flex-col overflow-hidden rounded-xl border border-line/10 bg-panel transition-all duration-300 hover:border-accent/50 ${restHover[i % restHover.length]}`}
               >
@@ -112,6 +114,7 @@ export function Projects() {
                   className="absolute inset-0 rounded-xl focus-visible:outline-offset-[-2px]"
                 />
               </article>
+              </Tilt>
             </Reveal>
           ))}
         </div>
