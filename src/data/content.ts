@@ -157,18 +157,15 @@ export const projects: Project[] = [
 
 export const principles = [
   {
-    icon: "braces" as SkillIcon,
     title: "Read before you write",
-    body: "I study the existing codebase, conventions, and constraints first. New code should look like the code that's already there.",
+    body: "Study the existing code and constraints first; new code should look like what's already there.",
   },
   {
-    icon: "atom" as SkillIcon,
     title: "Small, testable pieces",
-    body: "Functions and components that do one thing, named for what they do. If it can't be explained in a sentence, it gets split.",
+    body: "Functions and components that do one thing, named for what they do.",
   },
   {
-    icon: "server" as SkillIcon,
     title: "Ship, then verify",
-    body: "Every change gets built, type-checked, and smoke-tested before it reaches you. No 'works on my machine' surprises.",
+    body: "Every change is built, type-checked, and smoke-tested before handover.",
   },
 ];

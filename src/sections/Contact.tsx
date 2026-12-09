@@ -4,6 +4,7 @@ import { site } from "@/config/site";
 import { Container, SectionHeader } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/cn";
+import { buildMailto, validateContact, type ContactErrors } from "@/lib/contactForm";
 
 const channels = [
   { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
@@ -16,10 +17,8 @@ const inputClass =
 
 const labelClass = "mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted";
 
-type Errors = Partial<Record<"name" | "email" | "message", string>>;
-
 export function Contact() {
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setErrors] = useState<ContactErrors>({});
   const [sent, setSent] = useState(false);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -31,19 +30,15 @@ export function Contact() {
     const type = String(data.get("type") ?? "Project inquiry");
     const message = String(data.get("message") ?? "").trim();
 
-    const next: Errors = {};
-    if (name.length < 2) next.name = "Please tell me your name.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Enter a valid email address.";
-    if (message.length < 10) next.message = "Give me a sentence or two about the project (10+ characters).";
+    const values = { name, email, projectType: type, message };
+    const next = validateContact(values);
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
     // No fake "sent" state: compose a real email in the visitor's mail app.
-    const subject = encodeURIComponent(`${type} — from ${name}`);
-    const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
-    window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+    // Fields intentionally kept (no reset) so the draft survives if no mail app opens.
+    window.location.href = buildMailto(site.email, values);
     setSent(true);
-    form.reset();
   }
 
   return (
@@ -102,7 +97,7 @@ export function Contact() {
           </Reveal>
 
           <Reveal variant="right" delay={0.1} className="lg:col-span-7">
-            <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-line/10 bg-panel p-6 sm:p-8">
+            <form onSubmit={handleSubmit} onChange={() => setSent(false)} noValidate className="rounded-xl border border-line/10 bg-panel p-6 sm:p-8">
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="cf-name" className={labelClass}>Your name *</label>
@@ -156,6 +151,7 @@ export function Contact() {
                   id="cf-message"
                   name="message"
                   rows={5}
+                  maxLength={4000}
                   placeholder="What are we building, for whom, and by when?"
                   aria-required="true"
                   aria-invalid={Boolean(errors.message)}
@@ -167,7 +163,7 @@ export function Contact() {
 
               <button
                 type="submit"
-                className="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-6 py-3.5 font-semibold text-slate-950 transition-colors hover:bg-accent-soft sm:w-auto"
+                className="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-6 py-3.5 font-semibold text-slate-950 transition-colors hover:bg-accent-deep sm:w-auto"
               >
                 Compose email
                 <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />

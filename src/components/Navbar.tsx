@@ -41,6 +41,16 @@ export function Navbar() {
     return () => observer.disconnect();
   }, []);
 
+  // Close the mobile menu if the viewport grows to desktop (panel is md:hidden there).
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onChange = () => {
+      if (mq.matches) setOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-line/10 bg-page/80 backdrop-blur-md">
       <Container>
@@ -90,7 +100,7 @@ export function Navbar() {
 
             <a
               href="#contact"
-              className="hidden items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-accent-soft md:inline-flex"
+              className="hidden items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-accent-deep md:inline-flex"
             >
               Start a project
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -102,6 +112,7 @@ export function Navbar() {
               type="button"
               className="flex h-10 w-10 items-center justify-center rounded-md border border-line/15 text-fg md:hidden"
               aria-expanded={open}
+            aria-controls="mobile-nav-menu"
               aria-label={open ? "Close menu" : "Open menu"}
               onClick={() => setOpen((v) => !v)}
             >
@@ -122,6 +133,7 @@ export function Navbar() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
+            id="mobile-nav-menu"
             className="overflow-hidden border-t border-line/10 md:hidden"
           >
             <Container className="space-y-1 py-4">

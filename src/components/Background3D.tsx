@@ -8,7 +8,8 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
  * Fixed full-viewport backdrop: a wide particle field, a faint floor grid,
  * and a few tiny wireframe polyhedra far behind the content. Deliberately
  * dim and slow so it never competes with foreground UI. Reduced-motion
- * visitors get a single still frame (frameloop="never").
+ * visitors get no backdrop frame at all (frameloop="never" renders nothing
+ * in this R3F version) — the page background shows through, by design.
  */
 
 const BACKDROP_SHAPES: Array<{

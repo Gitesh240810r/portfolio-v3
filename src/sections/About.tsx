@@ -4,10 +4,11 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Terminal as TerminalWindow } from "@/components/Terminal";
 
 // The About section *is* the terminal: intro, principles, toolkit, services
-// and contact all run inside it as a scripted, animation-only CLI session.
+// and contact run inside it as a scripted, animation-only CLI session.
+// Prompts are natural questions — readable content, not shell commands.
 const aboutLines = [
   {
-    prompt: "whoami",
+    prompt: "who are you?",
     output: [
       "gitesh — software engineering student",
       "freelance web developer · remote worldwide",
@@ -16,22 +17,22 @@ const aboutLines = [
     ],
   },
   {
-    prompt: "cat philosophy.txt",
+    prompt: "how do you work?",
     output: principles.map((p, i) => `0${i + 1}  ${p.title} — ${p.body}`),
   },
   {
-    prompt: "cat toolkit.txt",
+    prompt: "what's in your toolkit?",
     output: [
       "react · typescript · tailwind · node",
       "three.js + motion — when they earn their place",
     ],
   },
   {
-    prompt: "ls ./services",
-    output: ["websites/  dashboards/  apis/  support/", "(details in the Services section below)"],
+    prompt: "what can you build for me?",
+    output: ["websites · dashboards · apis · support — details in Services below"],
   },
   {
-    prompt: "./contact --open",
+    prompt: "how do I reach you?",
     output: ["status: accepting new projects", "response: within 24 hours"],
   },
 ];

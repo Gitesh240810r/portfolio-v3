@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useTheme } from "@/hooks/useTheme";
@@ -16,7 +16,7 @@ import { useTheme } from "@/hooks/useTheme";
  * tails fade instead of ending hard.
  */
 
-const STAR_COUNT = 380;
+const STAR_COUNT = 300;
 const MAX_RADIUS = 9.5;
 
 interface WarpStar {
@@ -42,11 +42,11 @@ function spawnStar(theme: "dark" | "light"): WarpStar {
 }
 
 function WarpField() {
-  const linesRef = useRef<THREE.LineSegments>(null);
   const reduceMotion = usePrefersReducedMotion();
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const scrollVelRef = useRef(0);
+  const invalidate = useThree((s) => s.invalidate);
 
   const stars = useMemo<WarpStar[]>(
     () => Array.from({ length: STAR_COUNT }, () => spawnStar(theme)),
@@ -97,7 +97,7 @@ function WarpField() {
 
     const cos = Math.cos(star.angle);
     const sin = Math.sin(star.angle);
-    const length = Math.min(0.12 + star.radius * 0.34, 2.8);
+    const length = Math.min(0.1 + star.radius * 0.26, 2.0);
     const headR = star.radius;
     const tailR = Math.max(star.radius - length, 0.02);
 
@@ -110,7 +110,7 @@ function WarpField() {
 
     // Brightness grows with distance; tail fades out (additive in dark,
     // blended toward the page colour in light so the fade still reads).
-    const bright = 0.25 + Math.min(star.radius / 3.5, 1) * 0.75;
+    const bright = 0.2 + Math.min(star.radius / 4, 1) * 0.7;
     tmpColor.copy(star.tint).multiplyScalar(bright);
     colors[i * 6] = tmpColor.r;
     colors[i * 6 + 1] = tmpColor.g;
@@ -131,15 +131,16 @@ function WarpField() {
   // Initial layout (also the reduced-motion still frame).
   useEffect(() => {
     stars.forEach((_, i) => writeStar(i));
+    invalidate(); // draw the still frame in reduced-motion ("demand") mode
     // writeStar reads theme/dark from closure; stars already respawn per theme.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stars, isDark]);
+  }, [stars, isDark, invalidate]);
 
   useFrame((_, delta) => {
     if (reduceMotion) return;
     // Scroll velocity decays back to drift speed; boost up to ~7x on a flick.
     scrollVelRef.current *= Math.exp(-delta * 1.6);
-    const boost = 1 + Math.min(scrollVelRef.current / 2.2, 1) * 6;
+    const boost = 1 + Math.min(scrollVelRef.current / 2.2, 1) * 4.5;
     stars.forEach((star, i) => {
       star.radius *= Math.exp(delta * star.accel * boost);
       if (star.radius > MAX_RADIUS) {
@@ -151,11 +152,11 @@ function WarpField() {
   });
 
   return (
-    <lineSegments ref={linesRef} geometry={geometry} frustumCulled={false}>
+    <lineSegments geometry={geometry} frustumCulled={false}>
       <lineBasicMaterial
         vertexColors
         transparent
-        opacity={isDark ? 0.85 : 0.6}
+        opacity={isDark ? 0.7 : 0.55}
         blending={isDark ? THREE.AdditiveBlending : THREE.NormalBlending}
         depthWrite={false}
       />
@@ -164,9 +165,11 @@ function WarpField() {
 }
 
 export default function HeroWarp({ className = "" }: { className?: string }) {
+  const reduceMotion = usePrefersReducedMotion();
   return (
     <div className={className} aria-hidden="true">
       <Canvas
+        frameloop={reduceMotion ? "demand" : "always"}
         dpr={[1, 1.75]}
         camera={{ position: [0, 0, 6.7], fov: 42 }}
         gl={{ antialias: true, alpha: true }}

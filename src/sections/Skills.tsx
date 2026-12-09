@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion, useInView } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { Rocket } from "lucide-react";
 import { skills, type Skill } from "@/data/content";
 import { skillIcons } from "@/components/ui/SkillIcon";
@@ -20,6 +20,7 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
   const Icon = skillIcons[skill.icon];
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
+  const reduceMotion = useReducedMotion() ?? false;
   // Card treatment varies by slot (featured gradient / panel / transparent / raised+watermark)
   // so the bento doesn't read as six clones of one card.
   const isWatermark = !skill.featured && index % 3 === 2;
@@ -80,9 +81,9 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
       >
         <motion.div
           className="h-full rounded-full bg-gradient-to-r from-accent-deep to-accent"
-          initial={{ width: "0%" }}
-          animate={{ width: inView ? `${skill.level}%` : "0%" }}
-          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+          initial={{ width: reduceMotion ? `${skill.level}%` : "0%" }}
+          animate={{ width: reduceMotion ? `${skill.level}%` : inView ? `${skill.level}%` : "0%" }}
+          transition={{ duration: reduceMotion ? 0 : 1.1, ease: [0.22, 1, 0.36, 1], delay: reduceMotion ? 0 : 0.15 }}
         />
       </div>
     </div>

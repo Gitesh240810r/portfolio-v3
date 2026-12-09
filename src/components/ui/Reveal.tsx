@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
-export type RevealVariant = "fade" | "up" | "left" | "right";
+type RevealVariant = "fade" | "up" | "left" | "right";
 
 const offsets: Record<RevealVariant, { x?: number; y?: number }> = {
   fade: {},
