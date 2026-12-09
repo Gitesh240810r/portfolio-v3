@@ -16,7 +16,7 @@ import { useTheme } from "@/hooks/useTheme";
  * tails fade instead of ending hard.
  */
 
-const STAR_COUNT = 320;
+const STAR_COUNT = 380;
 const MAX_RADIUS = 9.5;
 
 interface WarpStar {
@@ -97,7 +97,7 @@ function WarpField() {
 
     const cos = Math.cos(star.angle);
     const sin = Math.sin(star.angle);
-    const length = Math.min(0.08 + star.radius * 0.22, 1.7);
+    const length = Math.min(0.12 + star.radius * 0.34, 2.8);
     const headR = star.radius;
     const tailR = Math.max(star.radius - length, 0.02);
 
@@ -110,7 +110,7 @@ function WarpField() {
 
     // Brightness grows with distance; tail fades out (additive in dark,
     // blended toward the page colour in light so the fade still reads).
-    const bright = 0.15 + Math.min(star.radius / 4.5, 1) * 0.85;
+    const bright = 0.25 + Math.min(star.radius / 3.5, 1) * 0.75;
     tmpColor.copy(star.tint).multiplyScalar(bright);
     colors[i * 6] = tmpColor.r;
     colors[i * 6 + 1] = tmpColor.g;

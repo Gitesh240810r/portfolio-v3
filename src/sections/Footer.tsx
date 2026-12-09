@@ -19,7 +19,7 @@ export function Footer() {
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.18em] text-muted transition-colors hover:text-accent-soft"
             >
-              GitHub <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              GitHub <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
               href={site.socials.linkedin}
@@ -27,12 +27,12 @@ export function Footer() {
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.18em] text-muted transition-colors hover:text-accent-soft"
             >
-              LinkedIn <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              LinkedIn <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
               href="#top"
               aria-label="Back to top"
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-line/15 text-mist transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:text-accent-soft"
+              className="flex h-10 w-10 items-center justify-center rounded-md border border-line/15 text-mist transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:text-accent-soft"
             >
               <ArrowUp className="h-4 w-4" aria-hidden="true" />
             </a>

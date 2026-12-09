@@ -27,6 +27,8 @@ export default {
         display: ["Oxanium", "sans-serif"],
         sans: ["Poppins", "system-ui", "sans-serif"],
         mono: ["'JetBrains Mono'", "monospace"],
+        michroma: ["Michroma", "sans-serif"],
+        chakra: ["'Chakra Petch'", "sans-serif"],
       },
       keyframes: {
         marquee: {

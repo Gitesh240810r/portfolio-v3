@@ -1,6 +1,5 @@
 import { Suspense, lazy } from "react";
 import { MotionConfig } from "motion/react";
-import { Asterisk } from "lucide-react";
 import { techStrip } from "@/config/site";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { Navbar } from "@/components/Navbar";
@@ -18,15 +17,15 @@ const Background3D = lazy(() => import("@/components/Background3D"));
 
 function TechStrip() {
   return (
-    <div className="border-y border-line/10 bg-panel/60 py-3" role="region" aria-label="Technologies">
-      <Marquee pauseOnHover repeat={3} className="[--duration:32s]">
+    <div className="border-y border-line/10 py-2 opacity-70" role="region" aria-label="Technologies">
+      <Marquee pauseOnHover repeat={3} className="[--duration:48s]">
         {techStrip.map((tech) => (
           <span
             key={tech}
-            className="flex items-center gap-[var(--gap)] font-mono text-sm uppercase tracking-[0.25em] text-muted"
+            className="flex items-center gap-[var(--gap)] font-mono text-[11px] uppercase tracking-[0.3em] text-muted"
           >
             {tech}
-            <Asterisk className="h-4 w-4 text-accent" aria-hidden="true" />
+            <span className="text-accent/60" aria-hidden="true">/</span>
           </span>
         ))}
       </Marquee>

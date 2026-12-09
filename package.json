@@ -10,7 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/chakra-petch": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/michroma": "^5.3.1",
     "@fontsource/orbitron": "^5.3.1",
     "@fontsource/oxanium": "^5.3.1",
     "@fontsource/poppins": "^5.3.1",

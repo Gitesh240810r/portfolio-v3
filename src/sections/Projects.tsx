@@ -8,6 +8,9 @@ import { ProjectVisual } from "@/components/ProjectVisual";
 import { ProjectDialog } from "@/components/ProjectDialog";
 import { TechChips } from "@/components/ui/TechChips";
 
+// Uniform card sizes (requested), but each card still gets its own hover motion.
+const restHover = ["hover:-translate-y-1", "hover:scale-[1.01]", "hover:shadow-none"];
+
 export function Projects() {
   const [selected, setSelected] = useState<Project | null>(null);
   const featured = projects.find((p) => p.featured) ?? projects[0];
@@ -76,7 +79,9 @@ export function Projects() {
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           {rest.map((project, i) => (
             <Reveal key={project.id} delay={i * 0.07} variant="up" className="h-full">
-              <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line/10 bg-panel transition-all duration-300 hover:border-accent/50">
+              <article
+                className={`group relative flex h-full flex-col overflow-hidden rounded-xl border border-line/10 bg-panel transition-all duration-300 hover:border-accent/50 ${restHover[i % restHover.length]}`}
+              >
                 <div className="relative h-44 overflow-hidden">
                   <ProjectVisual accent={project.accent} slug={project.id} />
                 </div>
@@ -96,7 +101,7 @@ export function Projects() {
                   </div>
                   <span className="mt-6 inline-flex items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-muted transition-colors group-hover:text-accent-soft">
                     Case study
-                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
                 </div>
                 {/* Stretched button: whole card opens the dialog, keyboard/screen-reader correct */}

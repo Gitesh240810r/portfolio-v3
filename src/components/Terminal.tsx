@@ -293,8 +293,8 @@ export function Terminal({
         </span>
         <span className="font-mono text-xs text-slate-300">{title}</span>
         <span className="ml-auto flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
-          <span className={cn("h-1.5 w-1.5 rounded-full", canInteract ? "bg-emerald-400" : "bg-amber-400")} aria-hidden="true" />
-          {canInteract ? "online" : "booting"}
+          <span className={cn("h-1.5 w-1.5 rounded-full", canInteract || scriptDone ? "bg-emerald-400" : "bg-amber-400")} aria-hidden="true" />
+          {canInteract || scriptDone ? "online" : "booting"}
         </span>
       </div>
 
@@ -348,7 +348,8 @@ export function Terminal({
         <span className="sr-only">{transcriptText}</span>
       </div>
 
-      {/* Pinned input + status bar */}
+      {/* Pinned input + status bar — interactive mode only; scripted mode is animation-only */}
+      {interactive && (
       <div className="space-y-2 border-t border-white/10 bg-white/[0.015] p-3 sm:p-4">
         {canInteract ? (
           <form
@@ -391,6 +392,7 @@ export function Terminal({
           <span className="shrink-0">{statusText}</span>
         </div>
       </div>
+      )}
     </div>
   );
 }

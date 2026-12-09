@@ -20,20 +20,38 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
   const Icon = skillIcons[skill.icon];
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
+  // Card treatment varies by slot (featured gradient / panel / transparent / raised+watermark)
+  // so the bento doesn't read as six clones of one card.
+  const isWatermark = !skill.featured && index % 3 === 2;
+  const variantCls = skill.featured
+    ? "border-accent/30 bg-gradient-to-br from-panel to-accent-deep/10"
+    : index % 3 === 1
+      ? "bg-transparent"
+      : index % 3 === 2
+        ? "bg-raised"
+        : "bg-panel";
 
   return (
     <div
       ref={ref}
       className={cn(
-        "group flex h-full flex-col rounded-xl border border-line/10 bg-panel p-6 transition-all duration-300 hover:border-accent/50",
+        "group relative flex h-full flex-col overflow-hidden rounded-xl border border-line/10 p-6 transition-all duration-300 hover:border-accent/50",
         slotHover[index % slotHover.length],
-        skill.featured && "border-accent/30 bg-gradient-to-br from-panel to-accent-deep/10",
+        variantCls,
       )}
     >
+      {isWatermark && (
+        <Icon
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-4 -top-4 h-24 w-24 rotate-12 text-accent/10"
+        />
+      )}
       <div className="flex items-start justify-between">
-        <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent transition-transform duration-300 group-hover:-rotate-6">
-          <Icon className="h-5 w-5" aria-hidden="true" />
-        </span>
+        {!isWatermark && (
+          <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent transition-transform duration-300 group-hover:-rotate-6">
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </span>
+        )}
         <span className="font-mono text-lg font-bold text-accent-soft">
           {skill.level}
           <span className="text-xs text-muted">%</span>

@@ -1,11 +1,10 @@
 import { Suspense, lazy, useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, Clock, Mail, MapPin } from "lucide-react";
-import { site, stats } from "@/config/site";
+import { site } from "@/config/site";
 import { Container } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { DotPattern } from "@/components/magic/DotPattern";
-import { NumberTicker } from "@/components/magic/NumberTicker";
 
 // Hyperspace warp is heavy (~900kB three.js) — load after first paint; the
 // dot grid underneath doubles as the loading state.
@@ -25,6 +24,10 @@ export function Hero() {
       {/* Full-hero hyperspace warp, vanishing point behind the headline */}
       <motion.div style={{ y: warpY }} className="absolute inset-0 scale-105" aria-hidden="true">
         <DotPattern className="text-muted/25 [mask-image:radial-gradient(ellipse_60%_55%_at_50%_42%,black,transparent)]" />
+        <div
+          aria-hidden="true"
+          className="absolute left-1/2 top-[42%] h-[420px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-[110px]"
+        />
         <Suspense fallback={null}>
           <HeroWarp className="absolute inset-0" />
         </Suspense>
@@ -35,7 +38,7 @@ export function Hero() {
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse 62% 52% at 50% 42%, transparent 0%, rgb(var(--c-page) / 0.55) 52%, rgb(var(--c-page) / 0.9) 100%)",
+            "radial-gradient(ellipse 62% 52% at 50% 42%, transparent 35%, rgb(var(--c-page) / 0.3) 62%, rgb(var(--c-page) / 0.6) 100%)",
         }}
       />
       <div
@@ -52,14 +55,16 @@ export function Hero() {
         </Reveal>
 
         <Reveal delay={0.08}>
-          <h1 className="mt-8 font-cyber text-5xl font-extrabold uppercase leading-[1.08] tracking-wide text-fg sm:text-7xl lg:text-8xl">
-            {site.headlineTop}
+          <h1 className="mt-8 text-5xl leading-[1.08] text-fg sm:text-7xl lg:text-8xl">
+            <span className="font-michroma font-normal uppercase tracking-[0.08em]">{site.headlineTop}</span>
             <br />
-            <span className="text-accent dark:[text-shadow:0_0_28px_rgba(34,211,238,0.45)]">
+            <span className="font-sans text-[0.92em] font-normal normal-case italic tracking-normal text-accent dark:[text-shadow:0_0_28px_rgba(34,211,238,0.45)]">
               {site.headlineAccent}
             </span>
             <br />
-            {site.headlineBottom}
+            <span className="font-chakra text-[0.82em] font-bold uppercase tracking-[0.1em]">
+              {site.headlineBottom}
+            </span>
           </h1>
         </Reveal>
 
@@ -92,36 +97,13 @@ export function Hero() {
 
         <Reveal delay={0.32} className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 font-mono text-xs text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" /> {site.location}
+            <MapPin className="h-4 w-4 text-accent-soft" aria-hidden="true" /> {site.location}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" /> Responds {site.responseTime}
+            <Clock className="h-4 w-4 text-accent-soft" aria-hidden="true" /> Responds {site.responseTime}
           </span>
         </Reveal>
 
-        <Reveal delay={0.1} className="mt-16 w-full border-y border-line/10 sm:mt-20">
-          <dl className="grid grid-cols-2 divide-line/10 lg:grid-cols-4 lg:divide-x">
-            {stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col-reverse px-2 py-6 text-center sm:py-8">
-                <dt className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
-                  {stat.label}
-                </dt>
-                <dd className="font-display text-4xl font-bold text-fg sm:text-5xl">
-                  <span className="sr-only">
-                    {stat.prefix}
-                    {stat.value}
-                    {stat.suffix}
-                  </span>
-                  <span aria-hidden="true">
-                    {stat.prefix}
-                    <NumberTicker value={stat.value} className="text-accent-soft" />
-                    {stat.suffix}
-                  </span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Reveal>
       </Container>
     </section>
   );
