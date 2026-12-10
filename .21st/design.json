@@ -103,6 +103,16 @@
       "choice": "Ordered-dither backdrop removed entirely; below-hero background is the 44px grid, two static accent blooms and the pointer-reactive glows",
       "date": "2026-12-10",
       "why": "User judged the halftone texture cheap-looking and it competed with the type and table rules; a quieter layered gradient keeps the page cohesive with the hero"
+    },
+    {
+      "choice": "Hero warp rebuilt as 3D depth fly-through matching Portfolio-v2 SceneCanvas: 720 stars in radial tunnel (radius 2-21.5, Z -65 to 8), perspective camera (FOV 62) at Z=10, world-space streaks with distance fade, dust parallax layer, scroll-velocity warp intensity, palette-tinted tails; camera banking removed to avoid whirlpool",
+      "date": "2026-12-10",
+      "why": "User noted v3 hyperspace looked completely different from v2 reference; v2's depth-based tunnel is the authentic Star Wars hyperspace read"
+    },
+    {
+      "choice": "Terminal cursor now uses CSS @keyframes blink (1s step-end) with prefers-reduced-motion fallback; removed 'awaiting input' label since console is animation-only",
+      "date": "2026-12-10",
+      "why": "User requested blinking cursor without input affordance; animate-pulse was too soft, step-end blink reads as a real terminal cursor"
     }
   ],
   "evidence": [

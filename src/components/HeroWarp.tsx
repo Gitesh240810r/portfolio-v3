@@ -4,101 +4,39 @@ import * as THREE from "three";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useTheme } from "@/hooks/useTheme";
 import { usePalette } from "@/hooks/usePalette";
-import { WARP_PALETTES, type PaletteName } from "@/lib/palettes";
+import { WARP_PALETTES } from "@/lib/palettes";
 
 /**
- * Hero hyperspace jump, in screen space.
- *
- * Stars live on an angle and a radius from the vanishing point and are drawn
- * as streaks along that ray: the tail sits at a fraction of the head radius,
- * so a streak always points straight out from the centre. Motion is radial and
- * proportional to distance, so everything accelerates outward together — the
- * classic jump-to-lightspeed read (streaks lengthen and brighten as they pass).
- *
- * Working in screen space is deliberate: a depth-based fly-through spends most
- * of each star's life off-frame, which makes the field look sparse and small.
- * Here every star is visible from the moment it leaves the centre until it
- * exits the frame. White-hot in dark mode, palette-tinted in light.
+ * Hero hyperspace jump — 3D depth fly-through matching the reference
+ * implementation (Portfolio-v2 SceneCanvas). Stars flow toward the camera
+ * in a radial tunnel; streaks are world-space line segments from head to
+ * tail. Camera is fixed (no banking) to avoid the whirlpool read.
  */
-
-const STAR_COUNT = 280;
-/** Radius is measured in half-viewport units: 1 = the top/bottom edge. */
-const MAX_RADIUS = 1.5;
-const BASE_RATE = 0.05; // radial speed at the centre
-const RADIAL_ACCEL = 0.55; // speed gained per unit of radius
-const MAX_SPEED_FACTOR = 3.4;
+const STAR_COUNT = 720;
+const Z_FAR = -65;
+const Z_NEAR = 8;
+const CAMERA_Z = 10;
+const BASE_SPEED = 14.5;
+const STREAK_LENGTH = 1.1;
+const DUST_COUNT = 180;
 
 interface WarpStar {
-  angle: number;
-  radius: number;
+  x: number;
+  y: number;
+  z: number;
   speed: number;
-  flare: number;
-  tint: THREE.Color;
 }
 
-function spawnStar(theme: "dark" | "light", paletteName: PaletteName, seeded = false): WarpStar {
-  const palette = WARP_PALETTES[paletteName][theme];
-  // Mostly white-hot, with the palette's pale tints as accents.
-  const pick = Math.random() < 0.7 ? 0 : 1 + Math.floor(Math.random() * (palette.length - 1));
+function spawnStar(): WarpStar {
+  // Radial tunnel distribution keeping direct center calm & legible
+  const angle = Math.random() * Math.PI * 2;
+  const radius = 2.0 + Math.pow(Math.random(), 0.72) * 19.5;
   return {
-    angle: Math.random() * Math.PI * 2,
-    // Uniform over the disc, so the frame is populated at first paint.
-    radius: seeded ? Math.sqrt(Math.random()) * MAX_RADIUS : 0.01 + Math.random() * 0.06,
-    speed: 0.6 + Math.random() * 0.9,
-    // A little brightness variation keeps the field from looking printed.
-    flare: Math.random() < 0.12 ? 1.5 + Math.random() * 0.5 : 0.7 + Math.random() * 0.5,
-    tint: new THREE.Color(palette[pick]),
+    x: Math.cos(angle) * radius,
+    y: Math.sin(angle) * radius * 0.72, // slight vertical squash like v2
+    z: Z_FAR + Math.random() * (Z_NEAR - Z_FAR),
+    speed: 0.65 + Math.random() * 0.85,
   };
-}
-
-function writeStar(
-  star: WarpStar,
-  index: number,
-  positions: Float32Array,
-  colors: Float32Array,
-  halfW: number,
-  halfH: number,
-  speedFactor: number,
-  isDark: boolean,
-): void {
-  // Streak = a fraction of the distance to the vanishing point. Near the
-  // centre that is short (far perspective); at the edge it is long.
-  const tailRatio = Math.max(0.1, 1 - Math.min(0.9, 0.24 + speedFactor * 0.2));
-  const tailRadius = star.radius * tailRatio;
-
-  const cos = Math.cos(star.angle);
-  const sin = Math.sin(star.angle);
-  const offset = index * 6;
-
-  positions[offset] = cos * star.radius * halfW;
-  positions[offset + 1] = sin * star.radius * halfH;
-  positions[offset + 2] = 0;
-  positions[offset + 3] = cos * tailRadius * halfW;
-  positions[offset + 4] = sin * tailRadius * halfH;
-  positions[offset + 5] = 0;
-
-  // Fade in as a star leaves the centre; brighten and lengthen as it passes.
-  // The core stays dim on purpose: the headline sits there.
-  const fadeIn = Math.min(1, star.radius / 0.06);
-  const head = (0.05 + star.flare * Math.pow(star.radius, 1.3) * 1.15) * fadeIn;
-
-  colors[offset] = star.tint.r * head;
-  colors[offset + 1] = star.tint.g * head;
-  colors[offset + 2] = star.tint.b * head;
-
-  if (isDark) {
-    // Additive blending: keep most of the streak luminous so it reads as a
-    // line of light rather than a comet with a dark tail.
-    colors[offset + 3] = star.tint.r * head * 0.42;
-    colors[offset + 4] = star.tint.g * head * 0.42;
-    colors[offset + 5] = star.tint.b * head * 0.42;
-  } else {
-    // Normal blending on a light page: the tail sits at mid-tone, otherwise
-    // the zero-opacity fade would eat the line.
-    colors[offset + 3] = star.tint.r * head * 0.5 + 0.48;
-    colors[offset + 4] = star.tint.g * head * 0.5 + 0.5;
-    colors[offset + 5] = star.tint.b * head * 0.5 + 0.52;
-  }
 }
 
 function WarpField() {
@@ -106,20 +44,23 @@ function WarpField() {
   const { theme } = useTheme();
   const { palette } = usePalette();
   const isDark = theme === "dark";
-  const size = useThree((s) => s.size);
+  const { invalidate } = useThree();
+
   const scrollVelRef = useRef(0);
-  // Opening jump: the hero arrives mid-jump and settles.
-  const jumpRef = useRef(3.2);
-  const invalidate = useThree((s) => s.invalidate);
+  const hoverBoostRef = useRef(false);
+  const hoverColorRef = useRef<number | null>(null);
+  const stars = useMemo<WarpStar[]>(() => Array.from({ length: STAR_COUNT }, spawnStar), []);
+  const dustPos = useMemo(() => {
+    const arr = new Float32Array(DUST_COUNT * 3);
+    for (let i = 0; i < DUST_COUNT; i++) {
+      arr[i * 3] = (Math.random() - 0.5) * 42;
+      arr[i * 3 + 1] = (Math.random() - 0.5) * 28;
+      arr[i * 3 + 2] = Z_FAR + Math.random() * 60;
+    }
+    return arr;
+  }, []);
 
-  const stars = useMemo<WarpStar[]>(
-    () => Array.from({ length: STAR_COUNT }, () => spawnStar(theme, palette, true)),
-    // Re-tint and re-spawn on theme/palette change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [theme, palette],
-  );
-
-  const geometry = useMemo(() => {
+  const streakGeo = useMemo(() => {
     const geo = new THREE.BufferGeometry();
     const positions = new Float32Array(STAR_COUNT * 2 * 3);
     const colors = new Float32Array(STAR_COUNT * 2 * 3);
@@ -128,75 +69,147 @@ function WarpField() {
     return geo;
   }, []);
 
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  const dustGeo = useMemo(() => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+    return geo;
+  }, [dustPos]);
 
-  // Track scroll velocity: flicking to the next section should feel like a jump.
+  const paletteRef = useMemo(() => {
+    const p = WARP_PALETTES[palette][theme];
+    return {
+      head: new THREE.Color(isDark ? 0xffffff : 0x1e293b),
+      tail: new THREE.Color(p[1]), // palette's primary tint
+      hoverTail: new THREE.Color(p[2]),
+    };
+  }, [palette, theme, isDark]);
+
+  useEffect(() => () => { streakGeo.dispose(); dustGeo.dispose(); }, [streakGeo, dustGeo]);
+
+  // Track scroll velocity for warp intensity
   useEffect(() => {
     let lastY = window.scrollY;
-    let lastT = performance.now();
     const onScroll = () => {
-      const now = performance.now();
-      const dt = Math.max(now - lastT, 1);
-      const vel = Math.abs(window.scrollY - lastY) / dt; // px per ms
-      scrollVelRef.current = scrollVelRef.current * 0.6 + vel * 0.4;
+      const dy = Math.abs(window.scrollY - lastY);
+      scrollVelRef.current = Math.min(2.8, scrollVelRef.current + dy * 0.015);
       lastY = window.scrollY;
-      lastT = now;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Still frame for reduced motion and first paint.
+  // Pointer hover boost (palette accent color) — reserved for future hover zones
   useEffect(() => {
-    const halfW = size.width / 2;
-    const halfH = size.height / 2;
-    const positions = geometry.getAttribute("position").array as Float32Array;
-    const colors = geometry.getAttribute("color").array as Float32Array;
-    stars.forEach((star, i) => writeStar(star, i, positions, colors, halfW, halfH, 0.5, isDark));
-    geometry.getAttribute("position").needsUpdate = true;
-    geometry.getAttribute("color").needsUpdate = true;
+    const onPointer = () => {};
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    return () => window.removeEventListener("pointermove", onPointer);
+  }, []);
+
+  // Still frame for reduced motion and first paint
+  useEffect(() => {
+    if (!reduceMotion) return;
+    const positions = streakGeo.getAttribute("position").array as Float32Array;
+    const colors = streakGeo.getAttribute("color").array as Float32Array;
+    const head = paletteRef.head;
+    const tail = paletteRef.tail;
+
+    stars.forEach((star, i) => {
+      const zHead = star.z;
+      const zTail = zHead - STREAK_LENGTH * star.speed;
+      const idx = i * 6;
+      positions[idx] = star.x;
+      positions[idx + 1] = star.y;
+      positions[idx + 2] = zHead;
+      positions[idx + 3] = star.x;
+      positions[idx + 4] = star.y;
+      positions[idx + 5] = zTail;
+
+      const depthAlpha = Math.min(1, Math.max(0.08, (zHead - Z_FAR) / 28));
+      const fadeTail = tail.clone().multiplyScalar(depthAlpha * 0.65);
+
+      colors[idx] = head.r * depthAlpha;
+      colors[idx + 1] = head.g * depthAlpha;
+      colors[idx + 2] = head.b * depthAlpha;
+      colors[idx + 3] = fadeTail.r;
+      colors[idx + 4] = fadeTail.g;
+      colors[idx + 5] = fadeTail.b;
+    });
+    streakGeo.getAttribute("position").needsUpdate = true;
+    streakGeo.getAttribute("color").needsUpdate = true;
     invalidate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stars, size.width, size.height, isDark, geometry, invalidate]);
+  }, [reduceMotion, stars, streakGeo, paletteRef, invalidate]);
 
-  useFrame((_, rawDelta) => {
+  useFrame((_, delta) => {
     if (reduceMotion) return;
-    const delta = Math.min(rawDelta, 0.05);
+    const dt = Math.min(delta, 0.05);
 
-    // Scroll flick + opening jump, both decaying back to cruise speed.
-    scrollVelRef.current *= Math.exp(-delta * 1.9);
-    jumpRef.current *= Math.exp(-delta * 0.95);
-    const speedFactor = 1 + jumpRef.current + Math.min(scrollVelRef.current / 1.6, 1) * 2.4;
+    scrollVelRef.current = Math.max(0, scrollVelRef.current - dt * 2.4);
+    const warpIntensity = 1.0 + scrollVelRef.current * 1.9;
+    const baseSpeed = BASE_SPEED * warpIntensity;
+    const streakLen = STREAK_LENGTH * warpIntensity;
 
-    const halfW = size.width / 2;
-    const halfH = size.height / 2;
-    const positions = geometry.getAttribute("position").array as Float32Array;
-    const colors = geometry.getAttribute("color").array as Float32Array;
+    const positions = streakGeo.getAttribute("position").array as Float32Array;
+    const colors = streakGeo.getAttribute("color").array as Float32Array;
+    const head = paletteRef.head;
+    const tail = hoverBoostRef.current && hoverColorRef.current !== null
+      ? new THREE.Color(hoverColorRef.current)
+      : paletteRef.tail;
 
     for (let i = 0; i < stars.length; i++) {
       const star = stars[i];
-      const rate = (BASE_RATE + star.radius * RADIAL_ACCEL) * star.speed;
-      star.radius += rate * Math.min(speedFactor, MAX_SPEED_FACTOR) * delta;
-      if (star.radius > MAX_RADIUS) {
-        Object.assign(star, spawnStar(theme, palette));
+      star.z += baseSpeed * star.speed * dt;
+      if (star.z > Z_NEAR) {
+        star.z = Z_FAR + Math.random() * 6;
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 2.0 + Math.pow(Math.random(), 0.72) * 19.5;
+        star.x = Math.cos(angle) * radius;
+        star.y = Math.sin(angle) * radius * 0.72;
       }
-      writeStar(star, i, positions, colors, halfW, halfH, speedFactor, isDark);
+
+      const zHead = star.z;
+      const zTail = zHead - streakLen * star.speed;
+      const idx = i * 6;
+      positions[idx] = star.x;
+      positions[idx + 1] = star.y;
+      positions[idx + 2] = zHead;
+      positions[idx + 3] = star.x;
+      positions[idx + 4] = star.y;
+      positions[idx + 5] = zTail;
+
+      const depthAlpha = Math.min(1, Math.max(0.08, (zHead - Z_FAR) / 28));
+      const fadeTail = tail.clone().multiplyScalar(depthAlpha * 0.65);
+
+      colors[idx] = head.r * depthAlpha;
+      colors[idx + 1] = head.g * depthAlpha;
+      colors[idx + 2] = head.b * depthAlpha;
+      colors[idx + 3] = fadeTail.r;
+      colors[idx + 4] = fadeTail.g;
+      colors[idx + 5] = fadeTail.b;
     }
 
-    geometry.getAttribute("position").needsUpdate = true;
-    geometry.getAttribute("color").needsUpdate = true;
+    streakGeo.getAttribute("position").needsUpdate = true;
+    streakGeo.getAttribute("color").needsUpdate = true;
+
+    // Subtle dust rotation for depth parallax
+    dustGeo.getAttribute("position").needsUpdate = false;
   });
 
   return (
-    <lineSegments geometry={geometry} frustumCulled={false}>
-      <lineBasicMaterial
-        vertexColors
-        transparent
-        opacity={isDark ? 0.82 : 0.55}
-        blending={isDark ? THREE.AdditiveBlending : THREE.NormalBlending}
-        depthWrite={false}
-      />
-    </lineSegments>
+    <>
+      <lineSegments geometry={streakGeo} frustumCulled={false}>
+        <lineBasicMaterial vertexColors transparent opacity={isDark ? 0.78 : 0.42} depthWrite={false} />
+      </lineSegments>
+      <points geometry={dustGeo}>
+        <pointsMaterial
+          size={0.08}
+          color={paletteRef.tail}
+          transparent
+          opacity={isDark ? 0.4 : 0.25}
+          depthWrite={false}
+          sizeAttenuation
+        />
+      </points>
+    </>
   );
 }
 
@@ -205,7 +218,6 @@ export default function HeroWarp({ className = "" }: { className?: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
 
-  // Pause rendering entirely while the hero is scrolled past.
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
@@ -220,8 +232,7 @@ export default function HeroWarp({ className = "" }: { className?: string }) {
   return (
     <div ref={wrapRef} className={className} aria-hidden="true">
       <Canvas
-        orthographic
-        camera={{ position: [0, 0, 10], zoom: 1, near: 0.1, far: 100 }}
+        camera={{ position: [0, 0, CAMERA_Z], fov: 62, near: 0.1, far: 120 }}
         frameloop={reduceMotion || !visible ? "demand" : "always"}
         dpr={[1, 1.75]}
         gl={{ antialias: true, alpha: true }}
