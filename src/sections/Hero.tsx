@@ -26,7 +26,11 @@ export function Hero() {
   const warpY = useTransform(scrollYProgress, [0, 1], [0, 48]);
 
   return (
-    <section ref={sectionRef} id="top" className="relative overflow-hidden pb-16 pt-36 sm:pt-44">
+    <section
+      ref={sectionRef}
+      id="top"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pb-24 pt-28 sm:pt-32"
+    >
       {/* Full-hero hyperspace warp, vanishing point behind the headline */}
       <motion.div style={{ y: warpY }} className="absolute inset-0 scale-105" aria-hidden="true">
         <DotPattern className="text-muted/25 [mask-image:radial-gradient(ellipse_60%_55%_at_50%_42%,black,transparent)]" />
@@ -70,7 +74,7 @@ export function Hero() {
             {site.headlineTop}
           </motion.span>
           <motion.span
-            className="block font-sans text-[0.92em] font-normal normal-case italic tracking-normal text-accent dark:[text-shadow:0_0_28px_rgb(var(--c-accent)_/_0.45)]"
+            className="block font-sans text-[0.92em] font-normal normal-case italic tracking-normal text-accent-deep dark:text-accent dark:[text-shadow:0_0_28px_rgb(var(--c-accent)_/_0.45)]"
             variants={lineVariant}
           >
             {site.headlineAccent}

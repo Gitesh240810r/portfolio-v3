@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/cn";
 
@@ -19,6 +19,16 @@ export function Tilt({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduceMotion = usePrefersReducedMotion();
+
+  // If reduced-motion flips on mid-hover, handlers unregister — reset the
+  // imperative transform/glare so the card doesn't stay stuck tilted.
+  useEffect(() => {
+    const el = ref.current;
+    if (reduceMotion && el) {
+      el.style.transform = "";
+      el.style.setProperty("--go", "0");
+    }
+  }, [reduceMotion]);
 
   function onMove(e: MouseEvent<HTMLDivElement>) {
     const el = ref.current;

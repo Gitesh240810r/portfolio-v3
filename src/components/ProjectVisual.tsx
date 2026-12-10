@@ -2,11 +2,19 @@ import { DotPattern } from "@/components/magic/DotPattern";
 import type { ProjectAccent } from "@/data/content";
 import { cn } from "@/lib/cn";
 
-const ACCENTS: Record<ProjectAccent, string> = {
-  cyan: "#22d3ee",
+export const PROJECT_ACCENT_COLORS: Record<ProjectAccent, string> = {
+  cyan: "rgb(var(--c-accent))",
   violet: "#a78bfa",
   amber: "#fbbf24",
   emerald: "#34d399",
+};
+
+/** Text-safe variants: darker in light mode, brighter in dark (AA on panel). */
+export const PROJECT_TEXT_COLORS: Record<ProjectAccent, string> = {
+  cyan: "rgb(var(--c-hue-cyan))",
+  violet: "rgb(var(--c-hue-violet))",
+  amber: "rgb(var(--c-hue-amber))",
+  emerald: "rgb(var(--c-hue-emerald))",
 };
 
 /**
@@ -23,7 +31,7 @@ export function ProjectVisual({
   slug: string;
   className?: string;
 }) {
-  const color = ACCENTS[accent];
+  const color = PROJECT_ACCENT_COLORS[accent];
   const bars = [38, 62, 45, 80, 55, 92, 70];
 
   return (
@@ -31,7 +39,7 @@ export function ProjectVisual({
       aria-hidden="true"
       className={cn("relative h-full w-full overflow-hidden bg-raised", className)}
       style={{
-        backgroundImage: `radial-gradient(420px 220px at 20% 0%, ${color}26, transparent 65%), radial-gradient(360px 200px at 90% 100%, ${color}1f, transparent 60%)`,
+        backgroundImage: `radial-gradient(420px 220px at 20% 0%, color-mix(in srgb, ${color} 15%, transparent), transparent 65%), radial-gradient(360px 200px at 90% 100%, color-mix(in srgb, ${color} 12%, transparent), transparent 60%)`,
       }}
     >
       <DotPattern width={20} height={20} cr={1} className="text-muted/20" />

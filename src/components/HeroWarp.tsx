@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -167,10 +167,25 @@ function WarpField() {
 
 export default function HeroWarp({ className = "" }: { className?: string }) {
   const reduceMotion = usePrefersReducedMotion();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+
+  // Pause rendering entirely while the hero is scrolled past.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "120px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className={className} aria-hidden="true">
+    <div ref={wrapRef} className={className} aria-hidden="true">
       <Canvas
-        frameloop={reduceMotion ? "demand" : "always"}
+        frameloop={reduceMotion || !visible ? "demand" : "always"}
         dpr={[1, 1.75]}
         camera={{ position: [0, 0, 6.7], fov: 42 }}
         gl={{ antialias: true, alpha: true }}

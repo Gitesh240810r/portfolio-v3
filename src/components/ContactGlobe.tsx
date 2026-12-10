@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import createGlobe from "cobe";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useTheme } from "@/hooks/useTheme";
@@ -26,8 +26,9 @@ const ARCS = [
   { from: [21.1, 78.5] as [number, number], to: [35.7, 139.7] as [number, number] },
 ];
 
-export default function ContactGlobe({ className = "" }: { className?: string }) {
+function GlobeCanvas({ className = "" }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const phiRef = useRef(2.0);
   const reduceMotion = usePrefersReducedMotion();
   const { theme } = useTheme();
   const { palette } = usePalette();
@@ -38,7 +39,7 @@ export default function ContactGlobe({ className = "" }: { className?: string })
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    let phi = 2.0;
+    let phi = phiRef.current;
     let raf = 0;
     let dragging = false;
     let lastX = 0;
@@ -64,7 +65,7 @@ export default function ContactGlobe({ className = "" }: { className?: string })
 
     if (!reduceMotion) {
       const loop = () => {
-        if (!dragging) phi += 0.0045;
+        if (!dragging) { phi += 0.0045; phiRef.current = phi; }
         globe.update({ phi });
         raf = requestAnimationFrame(loop);
       };
@@ -80,6 +81,7 @@ export default function ContactGlobe({ className = "" }: { className?: string })
     const onMove = (e: PointerEvent) => {
       if (!dragging) return;
       phi += (e.clientX - lastX) * 0.005;
+      phiRef.current = phi;
       lastX = e.clientX;
       if (reduceMotion) globe.update({ phi });
     };
@@ -102,6 +104,14 @@ export default function ContactGlobe({ className = "" }: { className?: string })
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
       globe.destroy();
+      // Cobe wraps the canvas in a div on create and never removes it —
+      // unwrap back to the host so palette/theme switches don't nest wrappers.
+      const wrapper = canvas.parentElement;
+      const host = wrapper?.parentElement;
+      if (host && wrapper && wrapper !== host) {
+        host.insertBefore(canvas, wrapper);
+        wrapper.remove();
+      }
     };
   }, [isDark, reduceMotion, palette]);
 
@@ -118,5 +128,36 @@ export default function ContactGlobe({ className = "" }: { className?: string })
         touchAction: "pan-y",
       }}
     />
+  );
+}
+
+/**
+ * Defers the Cobe WebGL context until the panel nears the viewport —
+ * visitors who never scroll to Contact never pay for it.
+ */
+export default function ContactGlobe({ className = "" }: { className?: string }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setStarted(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={wrapRef} className={className} aria-hidden="true">
+      {started && <GlobeCanvas className="absolute inset-0" />}
+    </div>
   );
 }

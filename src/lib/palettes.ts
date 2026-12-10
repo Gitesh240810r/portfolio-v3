@@ -20,17 +20,9 @@ export const PALETTES: PaletteMeta[] = [
 
 export const PALETTE_IDS: PaletteName[] = PALETTES.map((p) => p.id);
 
-/** Pre-paint/page background per palette per mode (kept in sync with index.css vars). */
-export const PAGE_BG: Record<PaletteName, { dark: string; light: string }> = {
-  cyan: { dark: "#05070b", light: "#f1f5f9" },
-  teal: { dark: "#060a09", light: "#f2f7f5" },
-  mono: { dark: "#09090b", light: "#f4f4f5" },
-  coral: { dark: "#070812", light: "#f4f6fb" },
-  tokyo: { dark: "#1a1b26", light: "#e6e7ed" },
-  catppuccin: { dark: "#1e1e2e", light: "#eff1f5" },
-  nord: { dark: "#2e3440", light: "#eceff4" },
-  rosepine: { dark: "#232136", light: "#faf4ed" },
-};
+// Page background lives only in index.css (--c-page); usePalette reads the
+// computed var. The pre-paint copy in index.html is covered by
+// scripts/palettes.test.mjs so the copies cannot drift silently.
 
 /** Warp streak tints per palette. */
 export const WARP_PALETTES: Record<PaletteName, { dark: string[]; light: string[] }> = {

@@ -5,18 +5,21 @@ import { cn } from "@/lib/cn";
 interface TerminalLine {
   prompt?: string;
   output?: string[];
+  /** Column span inside the transcript grid (2 = full width). */
+  span?: 1 | 2;
 }
 
 interface VisibleEntry {
   prompt: string | null;
   isPromptActive: boolean;
   outputs: string[];
+  span: 1 | 2;
 }
 
 interface TerminalProps {
   title?: string;
   lines: TerminalLine[];
-  /** Optional section heading rendered inside the card (keeps the <h2> accessible). */
+  /** Optional section heading rendered in the console's left rail. */
   headingEyebrow?: string;
   headingTitle?: ReactNode;
   headingBlurb?: string;
@@ -26,6 +29,18 @@ interface TerminalProps {
 const TYPE_INTERVAL_MS = 28;
 const OUTPUT_INTERVAL_MS = 140;
 const PAUSE_MS = 350;
+
+// Each Q&A card gets its own accent so the console reads as a dashboard,
+// not one long monochrome transcript.
+const ENTRY_HUES = ["#67e8f9", "#c4b5fd", "#fcd34d", "#6ee7b7", "#fda4af"];
+
+const STATUS_ROWS = [
+  { label: "status", value: "accepting projects", hue: "#6ee7b7" },
+  { label: "response", value: "within 24 hours", hue: "#67e8f9" },
+  { label: "based", value: "India · remote", hue: "#c4b5fd" },
+];
+
+const STACK = ["react", "typescript", "tailwind", "node", "three.js", "motion"];
 
 // ASCII wordmark (figlet-style block letters), rendered like the OpenCode/Claude Code banners.
 const LOGO_ART = [
@@ -50,15 +65,21 @@ function buildCompletedEntries(lines: TerminalLine[]): VisibleEntry[] {
       prompt: line.prompt ?? null,
       isPromptActive: false,
       outputs: [...(line.output ?? [])],
+      span: line.span ?? 1,
     }));
 
-  return [...completed, { prompt: "", isPromptActive: true, outputs: [] }];
+  return [...completed, { prompt: "", isPromptActive: true, outputs: [], span: 2 }];
+}
+
+function entryHue(index: number): string {
+  return ENTRY_HUES[index % ENTRY_HUES.length];
 }
 
 /**
- * Animation-only CLI card: a scripted session types itself when scrolled
- * into view (prompts are natural questions, rendered as assistant-style
- * response blocks). No input, no prompting system — functional animation.
+ * Animation-only console: a scripted Q&A types itself when scrolled into
+ * view. Left rail carries the heading, wordmark and live status; the right
+ * pane lays answers out as a two-column coloured mosaic instead of one long
+ * linear transcript. No input — functional animation only.
  */
 export function Terminal({
   title = "terminal",
@@ -112,7 +133,7 @@ export function Terminal({
       if (line.prompt !== undefined) {
         entries = [
           ...deactivatePrompts(entries),
-          { prompt: "", isPromptActive: true, outputs: [] },
+          { prompt: "", isPromptActive: true, outputs: [], span: line.span ?? 1 },
         ];
         scheduleSnapshot(TYPE_INTERVAL_MS, entries);
 
@@ -130,7 +151,7 @@ export function Terminal({
         if (line.prompt === undefined) {
           entries = [
             ...entries,
-            { prompt: null, isPromptActive: false, outputs: [outputText] },
+            { prompt: null, isPromptActive: false, outputs: [outputText], span: line.span ?? 1 },
           ];
         } else {
           const lastIndex = entries.length - 1;
@@ -152,7 +173,7 @@ export function Terminal({
 
     entries = [
       ...deactivatePrompts(entries),
-      { prompt: "", isPromptActive: true, outputs: [] },
+      { prompt: "", isPromptActive: true, outputs: [], span: 2 },
     ];
     scheduleSnapshot(0, entries);
     schedule(250, () => setScriptDone(true));
@@ -171,8 +192,13 @@ export function Terminal({
         className,
       )}
     >
-      {/* Header: wordmark + session status, like modern AI CLIs */}
+      {/* Header: traffic dots + session status, like modern AI CLIs */}
       <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
+        <span aria-hidden="true" className="flex gap-1.5">
+          {["#f87171", "#fbbf24", "#34d399"].map((hue) => (
+            <span key={hue} className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: hue }} />
+          ))}
+        </span>
         <span
           aria-hidden="true"
           className="flex h-7 w-7 items-center justify-center rounded-md border border-termaccent/40 bg-termaccent/10 font-mono text-[11px] font-bold text-termaccent"
@@ -189,65 +215,119 @@ export function Terminal({
         </span>
       </div>
 
-      {headingTitle && (
-        <div className="border-b border-white/10 px-5 py-5">
-          {headingEyebrow && (
-            <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-termaccent/80">{headingEyebrow}</p>
+      <div className="grid lg:grid-cols-12">
+        {/* Left rail — heading, wordmark, live status */}
+        <aside className="space-y-5 border-b border-white/10 p-5 sm:p-6 lg:col-span-4 lg:border-b-0 lg:border-r">
+          {headingTitle && (
+            <div>
+              {headingEyebrow && (
+                <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-termaccent/80">
+                  {headingEyebrow}
+                </p>
+              )}
+              <h2 className="mt-2 font-display text-3xl font-bold uppercase leading-tight tracking-wide text-slate-50 sm:text-4xl">
+                {headingTitle}
+              </h2>
+              {headingBlurb && (
+                <p className="mt-3 font-sans text-sm leading-relaxed text-slate-400">{headingBlurb}</p>
+              )}
+            </div>
           )}
-          <h2 className="mt-2 font-display text-3xl font-bold uppercase leading-tight tracking-wide text-slate-50 sm:text-4xl">
-            {headingTitle}
-          </h2>
-          {headingBlurb && (
-            <p className="mt-2 max-w-xl font-sans text-sm leading-relaxed text-slate-400">{headingBlurb}</p>
-          )}
-        </div>
-      )}
 
-      {/* Scrollable transcript */}
-      <div className="min-h-[480px] p-5 font-mono text-sm leading-relaxed sm:min-h-[560px] sm:p-7 sm:text-base">
-        <div aria-hidden="true">
-          {/* Welcome panel with ASCII wordmark */}
-          <div className="mb-6 rounded-lg border border-white/10 bg-white/[0.02] p-5 sm:p-6">
-            <pre className="overflow-x-auto text-[9px] leading-[1.15] text-termaccent sm:text-[11px]">{LOGO_ART}</pre>
-            <p className="mt-3 text-slate-300">
-              Welcome to the portfolio CLI — a short introduction, in terminal form.
-              Everything about how I work, in one scroll.
+          <div className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
+            <pre className="overflow-x-auto text-[7px] leading-[1.15] text-termaccent sm:text-[8px]">
+              {LOGO_ART}
+            </pre>
+            <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
+              Welcome to the portfolio CLI — everything about how I work, in one console.
             </p>
-            <p className="mt-2 text-[11px] text-slate-500">v1.0.0 · react · three.js · motion</p>
+            <p className="mt-1.5 font-mono text-[10px] text-slate-500">v1.0.0 · react · three.js · motion</p>
           </div>
 
-          <div className="space-y-4">
-            {displayedEntries.map((entry, entryIndex) => (
-              <div key={entryIndex}>
-                {entry.prompt !== null && entry.prompt !== "" && (
-                  <p className="inline-flex items-baseline gap-2 rounded-md border border-white/10 bg-white/[0.05] px-3 py-1.5 text-slate-100">
-                    <span className="shrink-0 font-bold text-termaccent">{">_"}</span>
-                    <span className="font-semibold">{entry.prompt}</span>
-                    {entry.isPromptActive && (
-                      <span className="inline-block h-[1em] w-[0.55em] bg-termaccent align-[-0.12em] animate-pulse" />
-                    )}
-                  </p>
-                )}
-                {entry.prompt === "" && entry.isPromptActive && (
-                  <p className="inline-flex items-baseline gap-2 rounded-md border border-white/10 bg-white/[0.05] px-3 py-1.5 text-slate-100">
-                    <span className="mr-2 font-bold text-termaccent">{">_"}</span>
-                    <span className="inline-block h-[1em] w-[0.55em] bg-termaccent align-[-0.12em] animate-pulse" />
-                  </p>
-                )}
-                {entry.outputs.length > 0 && (
-                  <div className="mt-2.5 space-y-1 border-l border-white/10 pl-3">
-                    {entry.outputs.map((outputText, outputIndex) => (
-                      <p key={outputIndex} className="whitespace-pre-wrap text-slate-300">
-                        {outputText}
-                      </p>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
+          <div className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">session</p>
+            <dl className="mt-3 space-y-2">
+              {STATUS_ROWS.map((row) => (
+                <div key={row.label} className="flex items-center justify-between gap-3">
+                  <dt className="font-mono text-[11px] text-slate-500">{row.label}</dt>
+                  <dd className="flex items-center gap-2 font-mono text-[11px] text-slate-200">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: row.hue }} aria-hidden="true" />
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-3 flex flex-wrap gap-1.5 border-t border-white/10 pt-3">
+              {STACK.map((item) => (
+                <span
+                  key={item}
+                  className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-slate-400"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
           </div>
+        </aside>
+
+        {/* Right pane — Q&A mosaic */}
+        <div className="min-h-[420px] p-5 font-mono text-sm leading-relaxed sm:p-6 sm:text-[15px] lg:col-span-8">
+          <div aria-hidden="true" className="grid content-start gap-3 sm:grid-cols-2">
+            {displayedEntries.map((entry, entryIndex) => {
+              if (entry.prompt === "" && entry.isPromptActive) {
+                return (
+                  <p
+                    key={entryIndex}
+                    className="inline-flex items-center gap-2 rounded-md border border-dashed border-white/15 bg-white/[0.02] px-3 py-2 text-slate-400 sm:col-span-2"
+                  >
+                    <span className="font-bold text-termaccent">{">_"}</span>
+                    <span className="inline-block h-[1em] w-[0.55em] bg-termaccent align-[-0.12em] animate-pulse" />
+                    <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-500">
+                      awaiting input
+                    </span>
+                  </p>
+                );
+              }
+
+              const hue = entryHue(entryIndex);
+              return (
+                <div
+                  key={entryIndex}
+                  className={cn(
+                    "rounded-lg border border-white/10 border-l-2 bg-white/[0.03] p-3.5 sm:p-4",
+                    entry.span === 2 && "sm:col-span-2",
+                  )}
+                  style={{ borderLeftColor: hue }}
+                >
+                  {entry.prompt !== null && entry.prompt !== "" && (
+                    <p className="flex items-baseline gap-2 font-semibold text-slate-100">
+                      <span className="shrink-0 font-bold" style={{ color: hue }}>
+                        {">_"}
+                      </span>
+                      <span>{entry.prompt}</span>
+                      {entry.isPromptActive && (
+                        <span
+                          className="inline-block h-[1em] w-[0.55em] align-[-0.12em] animate-pulse"
+                          style={{ backgroundColor: hue }}
+                        />
+                      )}
+                    </p>
+                  )}
+                  {entry.outputs.length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      {entry.outputs.map((outputText, outputIndex) => (
+                        <p key={outputIndex} className="whitespace-pre-wrap text-slate-300">
+                          {outputText}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <span className="sr-only">{transcriptText}</span>
         </div>
-        <span className="sr-only">{transcriptText}</span>
       </div>
     </div>
   );

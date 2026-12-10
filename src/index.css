@@ -22,6 +22,11 @@
   --c-on-accent: 4 32 43;
   --c-terminal-accent: 125 211 252;
   --c-accent-soft: 3 105 161;
+  /* Fixed category hues for chips/meters — dark enough for AA text in light mode. */
+  --c-hue-cyan: 8 145 178;
+  --c-hue-violet: 109 40 217;
+  --c-hue-amber: 180 83 9;
+  --c-hue-emerald: 4 120 87;
 }
 
 .dark {
@@ -38,6 +43,10 @@
   --c-accent-deep: 8 145 178;
   --c-on-accent: 4 32 43;
   --c-accent-soft: 125 211 252;
+  --c-hue-cyan: 103 232 249;
+  --c-hue-violet: 196 181 253;
+  --c-hue-amber: 252 211 77;
+  --c-hue-emerald: 110 231 183;
 }
 
 /* Palette variants — data-palette on <html> swaps every token at once (Omarchy-style).
@@ -140,6 +149,7 @@
   --c-fill: 52 59 88;
   --c-accent: 41 89 170;
   --c-accent-deep: 34 70 138;
+  --c-terminal-accent: 155 185 249;
   --c-on-accent: 240 244 255;
   --c-accent-soft: 41 89 170;
 }
@@ -149,12 +159,12 @@
   --c-raised: 30 32 46;
   --c-fg: 169 177 214;
   --c-mist: 154 165 206;
-  --c-muted: 86 95 137;
+  --c-muted: 125 135 173;
   --c-line: 169 177 214;
   --c-fill: 169 177 214;
   --c-accent: 122 162 247;
   --c-accent-deep: 61 89 161;
-  --c-on-accent: 230 236 255;
+  --c-on-accent: 26 27 38;
   --c-accent-soft: 155 185 249;
 }
 :root[data-palette="catppuccin"] {
@@ -168,6 +178,7 @@
   --c-fill: 76 79 105;
   --c-accent: 136 57 239;
   --c-accent-deep: 30 102 245;
+  --c-terminal-accent: 216 188 249;
   --c-on-accent: 243 237 255;
   --c-accent-soft: 136 57 239;
 }
@@ -194,10 +205,11 @@
   --c-muted: 102 112 127;
   --c-line: 46 52 64;
   --c-fill: 46 52 64;
-  --c-accent: 94 129 172;
-  --c-accent-deep: 129 161 193;
-  --c-on-accent: 236 239 244;
-  --c-accent-soft: 94 129 172;
+  --c-accent: 74 109 153;
+  --c-accent-deep: 61 90 128;
+  --c-terminal-accent: 166 208 220;
+  --c-on-accent: 255 255 255;
+  --c-accent-soft: 74 109 153;
 }
 .dark[data-palette="nord"] {
   --c-page: 46 52 64;
@@ -210,7 +222,7 @@
   --c-fill: 216 222 233;
   --c-accent: 136 192 208;
   --c-accent-deep: 94 129 172;
-  --c-on-accent: 236 239 244;
+  --c-on-accent: 46 52 64;
   --c-accent-soft: 166 208 220;
 }
 :root[data-palette="rosepine"] {
@@ -224,7 +236,8 @@
   --c-fill: 70 66 97;
   --c-accent: 215 130 126;
   --c-accent-deep: 144 122 169;
-  --c-on-accent: 250 244 237;
+  --c-terminal-accent: 238 174 172;
+  --c-on-accent: 35 33 54;
   --c-accent-soft: 40 105 131;
 }
 .dark[data-palette="rosepine"] {

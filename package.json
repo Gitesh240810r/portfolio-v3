@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "test": "node --test scripts/contact-form.test.mjs",
+    "test": "node --test scripts/contact-form.test.mjs scripts/palettes.test.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },

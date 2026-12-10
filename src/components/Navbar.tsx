@@ -91,7 +91,7 @@ export function Navbar() {
                         layoutId="nav-locator"
                         aria-hidden="true"
                         transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                        className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-accent shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+                        className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-accent shadow-[0_0_8px_rgb(var(--c-accent)_/_0.8)]"
                       />
                     )}
                   </a>

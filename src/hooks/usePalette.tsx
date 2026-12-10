@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { PALETTE_IDS, PAGE_BG, type PaletteName } from "@/lib/palettes";
+import { PALETTE_IDS, type PaletteName } from "@/lib/palettes";
 import { useTheme } from "@/hooks/useTheme";
 
 const STORAGE_KEY = "portfolio-v3-palette";
@@ -14,7 +14,6 @@ const STORAGE_KEY = "portfolio-v3-palette";
 interface PaletteContextValue {
   palette: PaletteName;
   setPalette: (p: PaletteName) => void;
-  cyclePalette: () => void;
 }
 
 const PaletteContext = createContext<PaletteContextValue | null>(null);
@@ -45,7 +44,9 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.palette = palette;
-    root.style.backgroundColor = PAGE_BG[palette][theme];
+    const bg = `rgb(${getComputedStyle(root).getPropertyValue("--c-page")})`;
+    root.style.backgroundColor = bg;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
     try {
       localStorage.setItem(STORAGE_KEY, palette);
     } catch {
@@ -59,7 +60,9 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== "t" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key.toLowerCase() !== "t" || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      // Don't fight Radix typeahead inside an open menu, or cycle behind a modal.
+      if (document.querySelector("[data-radix-menu-content], [role='dialog']")) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
       cyclePalette();
@@ -69,7 +72,7 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
   }, [cyclePalette]);
 
   return (
-    <PaletteContext.Provider value={{ palette, setPalette, cyclePalette }}>
+    <PaletteContext.Provider value={{ palette, setPalette }}>
       {children}
     </PaletteContext.Provider>
   );

@@ -52,7 +52,7 @@ export function Contact() {
           eyebrow="Contact"
           title={
             <>
-              Let&apos;s build <span className="text-accent">something</span>
+              Let&apos;s build <span className="text-accent-deep dark:text-accent">something</span>
             </>
           }
           blurb="Tell me what you're making. You'll get an honest scope, a price range, and a timeline — usually within a day."
@@ -60,14 +60,17 @@ export function Contact() {
 
         <div className="grid gap-10 lg:grid-cols-12">
           <Reveal variant="left" className="lg:col-span-5">
-            <div className="space-y-3">
-              {channels.map((c) => (
+            <div className="overflow-hidden rounded-xl border border-line/10 bg-panel">
+              {channels.map((c, i) => (
                 <a
                   key={c.label}
                   href={c.href}
                   target={c.href.startsWith("http") ? "_blank" : undefined}
                   rel="noreferrer"
-                  className="group flex items-center gap-4 rounded-lg border border-line/10 bg-panel p-4 shadow-float transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/60"
+                  className={cn(
+                    "group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-fill/[0.04]",
+                    i > 0 && "border-t border-line/10",
+                  )}
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-accent/30 bg-accent/10 text-accent">
                     <c.icon className="h-5 w-5" aria-hidden="true" />
@@ -86,7 +89,7 @@ export function Contact() {
               ))}
             </div>
 
-            <div className="mt-6 rounded-lg border border-accent/30 bg-gradient-to-br from-accent-deep/15 to-transparent p-6 shadow-float">
+            <div className="mt-6 rounded-lg border border-l-2 border-accent/30 bg-gradient-to-br from-accent-deep/15 to-transparent p-6">
               <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-accent-soft">
                 <Clock className="h-4 w-4" aria-hidden="true" /> Typical response
               </p>
@@ -113,6 +116,13 @@ export function Contact() {
 
           <Reveal variant="right" delay={0.1} className="lg:col-span-7">
             <form onSubmit={handleSubmit} onChange={() => setSent(false)} noValidate className="rounded-xl border border-line/10 bg-panel p-6 shadow-float-lg sm:p-8">
+              <div className="mb-6 flex items-center justify-between border-b border-line/10 pb-4">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted">new message</span>
+                <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                  opens your mail app
+                </span>
+              </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="cf-name" className={labelClass}>Your name *</label>

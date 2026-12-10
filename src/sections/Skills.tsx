@@ -1,135 +1,147 @@
 import { useRef } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { useInView, useReducedMotion } from "motion/react";
 import { Rocket } from "lucide-react";
 import { skills, type Skill } from "@/data/content";
 import { skillIcons } from "@/components/ui/SkillIcon";
 import { Container, SectionHeader } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
-import { cn } from "@/lib/cn";
-import { Tilt } from "@/components/ui/Tilt";
 
-// Varied-but-subtle hover per slot (bento positions differ, so motion differs too).
-const slotHover = [
-  "hover:-translate-y-1",
-  "hover:translate-x-1",
-  "hover:scale-[1.015]",
-  "hover:translate-x-1",
-  "hover:-translate-y-1",
-];
+// Colour per discipline — the rack stays one surface, the rows carry the hue.
+const CATEGORY_HUES: Record<string, string> = {
+  Frontend: "rgb(var(--c-hue-cyan))",
+  Language: "rgb(var(--c-hue-violet))",
+  "3D & Motion": "rgb(var(--c-hue-amber))",
+  Backend: "rgb(var(--c-hue-emerald))",
+};
 
-function SkillCard({ skill, index }: { skill: Skill; index: number }) {
+function hueFor(category: string): string {
+  return CATEGORY_HUES[category] ?? "rgb(var(--c-accent))";
+}
+
+function SkillRow({ skill }: { skill: Skill }) {
   const Icon = skillIcons[skill.icon];
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const reduceMotion = useReducedMotion() ?? false;
-  // Card treatment varies by slot (featured gradient / panel / transparent / raised+watermark)
-  // so the bento doesn't read as six clones of one card.
-  const isWatermark = !skill.featured && index % 3 === 2;
-  const variantCls = skill.featured
-    ? "border-accent/30 bg-gradient-to-br from-panel to-accent-deep/10 shadow-float-lg"
-    : index % 3 === 1
-      ? "bg-panel/50"
-      : index % 3 === 2
-        ? "bg-raised"
-        : "bg-panel";
+  const hue = hueFor(skill.category);
+  const filledSegments = Math.round(skill.level / 10);
 
   return (
-    <Tilt className="h-full" max={3}>
     <div
       ref={ref}
-      className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-xl border border-line/10 p-6 shadow-float transition-all duration-300 hover:border-accent/50",
-        slotHover[index % slotHover.length],
-        variantCls,
-      )}
+      className="group grid items-center gap-x-6 gap-y-3 px-4 py-5 transition-colors hover:bg-fill/[0.04] sm:px-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto]"
     >
-      {isWatermark && (
-        <Icon
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-4 -top-4 h-24 w-24 rotate-12 text-accent/10"
-        />
-      )}
-      <div className="flex items-start justify-between">
-        {!isWatermark && (
-          <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent transition-transform duration-300 group-hover:-rotate-6">
-            <Icon className="h-5 w-5" aria-hidden="true" />
-          </span>
+      <div className="flex items-center gap-3">
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition-transform duration-300 group-hover:-rotate-6"
+          style={{ borderColor: `${hue}59`, backgroundColor: `${hue}14`, color: hue }}
+        >
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div>
+          <h3 className="font-display text-lg font-bold uppercase tracking-wide text-fg">
+            {skill.name}
+          </h3>
+          <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: hue }} aria-hidden="true" />
+            {skill.category}
+          </p>
+        </div>
+      </div>
+
+      <div className="min-w-0">
+        <p className="text-sm leading-relaxed text-mist">{skill.summary}</p>
+        {skill.featured && (
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">{skill.details}</p>
         )}
-        <span className="font-mono text-lg font-bold text-accent-soft">
+      </div>
+
+      <div className="flex items-center gap-3">
+        <div
+          className="flex gap-[3px]"
+          role="progressbar"
+          aria-valuenow={skill.level}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`${skill.name} proficiency`}
+        >
+          {Array.from({ length: 10 }).map((_, segment) => (
+            <span
+              key={segment}
+              className="h-4 w-1.5 rounded-[1px]"
+              style={{
+                backgroundColor: segment < filledSegments ? hue : "rgb(var(--c-fill) / 0.12)",
+                opacity: inView || reduceMotion ? 1 : 0.25,
+                transition: reduceMotion ? "none" : "opacity 400ms ease-out",
+                transitionDelay: reduceMotion ? "0ms" : `${segment * 45}ms`,
+              }}
+            />
+          ))}
+        </div>
+        <span className="w-11 text-right font-mono text-sm font-bold" style={{ color: hue }}>
           {skill.level}
           <span className="text-xs text-muted">%</span>
         </span>
       </div>
-
-      <h3 className="mt-5 font-display text-2xl font-bold uppercase tracking-wide text-fg">
-        {skill.name}
-      </h3>
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">{skill.category}</p>
-
-      <p className="mt-3 flex-1 text-sm leading-relaxed text-mist">{skill.summary}</p>
-      {skill.featured && (
-        <p className="mt-3 border-t border-line/10 pt-3 text-sm leading-relaxed text-mist">
-          {skill.details}
-        </p>
-      )}
-
-      <div
-        className="mt-5 h-1 overflow-hidden rounded-full bg-fill/10"
-        role="progressbar"
-        aria-valuenow={skill.level}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={`${skill.name} proficiency`}
-      >
-        <motion.div
-          className="h-full rounded-full bg-gradient-to-r from-accent-deep to-accent"
-          initial={{ width: reduceMotion ? `${skill.level}%` : "0%" }}
-          animate={{ width: reduceMotion ? `${skill.level}%` : inView ? `${skill.level}%` : "0%" }}
-          transition={{ duration: reduceMotion ? 0 : 1.1, ease: [0.22, 1, 0.36, 1], delay: reduceMotion ? 0 : 0.15 }}
-        />
-      </div>
     </div>
-    </Tilt>
   );
 }
 
+// The toolkit reads as one console/rack — a deliberate break from the
+// Projects grid, so sections stop sharing the same card language.
 export function Skills() {
   return (
-    <section id="skills" className="scroll-mt-24 border-t border-line/10 bg-panel/40 py-24 sm:py-32">
+    <section id="skills" className="scroll-mt-24 border-t border-line/10 py-24 sm:py-32">
       <Container>
         <SectionHeader
           index="03"
           eyebrow="Skills"
           title={
             <>
-              The <span className="text-accent">toolkit</span>
+              The <span className="text-accent-deep dark:text-accent">toolkit</span>
             </>
           }
           blurb="Six tools, used daily. Percentages are honesty-calibrated: 90 means clients have shipped on it, 60 means it's in the portfolio because the work is real."
         />
 
-        <div className="grid gap-5 md:grid-cols-3">
-          {skills.map((skill, i) => (
-            <Reveal
-              key={skill.id}
-              delay={(i % 3) * 0.08}
-              variant={i % 2 === 0 ? "up" : "fade"}
-              className={skill.featured ? "md:col-span-2" : undefined}
-            >
-              <SkillCard skill={skill} index={i} />
-            </Reveal>
-          ))}
-
-          <Reveal delay={0.16} variant="fade">
-            <div className="flex h-full flex-col items-start justify-center rounded-xl border border-dashed border-line/15 p-6 transition-colors hover:border-accent/50">
-              <Rocket className="h-6 w-6 text-accent" aria-hidden="true" />
-              <h3 className="mt-4 font-display text-2xl font-bold uppercase tracking-wide text-fg">
-                Always learning
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-mist">
-                AI tools move monthly — I test what actually helps and fold it
-                into client work. Next on the bench: Rust + WebAssembly.
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+          <Reveal variant="up" className="lg:col-span-3">
+            <div className="rounded-lg border border-dashed border-line/15 p-6">
+              <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-accent-soft">
+                <Rocket className="h-4 w-4" aria-hidden="true" />
+                always learning
+              </span>
+              <p className="mt-4 text-sm leading-relaxed text-mist">
+                AI tools move monthly — I test what actually helps and fold it into
+                client work. Architecture, review and testing stay human.
               </p>
+              <p className="mt-3 text-sm leading-relaxed text-mist">
+                Next on the bench: Rust + WebAssembly.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-1.5 border-t border-line/10 pt-4">
+                {["learning", "testing", "shipping"].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded border border-line/10 bg-fill/[0.04] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal variant="up" delay={0.08} className="lg:col-span-9">
+            <div className="overflow-hidden rounded-xl border border-line/10 bg-panel/60">
+              <div className="flex items-center justify-between border-b border-line/10 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted sm:px-6">
+                <span>rack · 06 channels</span>
+                <span className="hidden sm:inline">proficiency</span>
+              </div>
+              <div className="divide-y divide-line/10">
+                {skills.map((skill) => (
+                  <SkillRow key={skill.id} skill={skill} />
+                ))}
+              </div>
             </div>
           </Reveal>
         </div>

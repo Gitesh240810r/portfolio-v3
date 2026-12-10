@@ -1,13 +1,15 @@
 import { principles } from "@/data/content";
+import { Container } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { Terminal as TerminalWindow } from "@/components/Terminal";
 
-// The About section *is* the terminal — heading included. Intro, principles,
-// toolkit, services and contact run inside it as a scripted, animation-only
-// CLI session with natural-question prompts (readable, not commands).
+// The About section *is* the console — heading, wordmark and status in the
+// left rail, a coloured Q&A mosaic in the right pane. Prompts are natural
+// questions (readable, not commands); `span` controls the mosaic layout.
 const aboutLines = [
   {
     prompt: "who are you?",
+    span: 2 as const,
     output: [
       "gitesh — software engineering student",
       "freelance web developer · remote worldwide",
@@ -17,7 +19,11 @@ const aboutLines = [
   },
   {
     prompt: "how do you work?",
-    output: principles.map((p, i) => `0${i + 1}  ${p.title} — ${p.body}`),
+    span: 2 as const,
+    output: principles.flatMap((principle, i) => [
+      `0${i + 1} · ${principle.title}`,
+      principle.body,
+    ]),
   },
   {
     prompt: "what's in your toolkit?",
@@ -32,14 +38,18 @@ const aboutLines = [
   },
   {
     prompt: "how do I reach you?",
-    output: ["status: accepting new projects", "response: within 24 hours"],
+    span: 2 as const,
+    output: [
+      "status: accepting new projects · response: within 24 hours",
+      "email, github and linkedin are waiting in the Contact section below",
+    ],
   },
 ];
 
 export function About() {
   return (
     <section id="about" className="scroll-mt-24 py-24 sm:py-32">
-      <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8">
+      <Container>
         <Reveal variant="up">
           <TerminalWindow
             title="gitesh@portfolio: ~"
@@ -55,7 +65,7 @@ export function About() {
             lines={aboutLines}
           />
         </Reveal>
-      </div>
+      </Container>
     </section>
   );
 }
