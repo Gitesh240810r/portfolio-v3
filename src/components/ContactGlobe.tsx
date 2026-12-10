@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import createGlobe from "cobe";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useTheme } from "@/hooks/useTheme";
+import { usePalette } from "@/hooks/usePalette";
+import { GLOBE_COLORS } from "@/lib/palettes";
 
 /**
  * Cobe dotted globe (the component behind 21st's "Globe Pulse" listings):
@@ -28,7 +30,9 @@ export default function ContactGlobe({ className = "" }: { className?: string })
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduceMotion = usePrefersReducedMotion();
   const { theme } = useTheme();
+  const { palette } = usePalette();
   const isDark = theme === "dark";
+  const colors = GLOBE_COLORS[palette][isDark ? "dark" : "light"];
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -46,12 +50,12 @@ export default function ContactGlobe({ className = "" }: { className?: string })
       theta: 0.18,
       mapSamples: 12000,
       mapBrightness: isDark ? 8 : 1.6,
-      baseColor: isDark ? [0.1, 0.28, 0.42] : [0.7, 0.84, 0.94],
-      markerColor: isDark ? [0.25, 0.85, 0.95] : [0.03, 0.55, 0.7],
-      glowColor: isDark ? [0.15, 0.5, 0.75] : [0.55, 0.8, 0.95],
+      baseColor: colors.base,
+      markerColor: colors.marker,
+      glowColor: colors.glow,
       markers: MARKERS,
       arcs: ARCS,
-      arcColor: isDark ? [0.35, 0.8, 0.95] : [0.05, 0.6, 0.78],
+      arcColor: colors.arc,
       arcWidth: 0.5,
       diffuse: isDark ? 2 : 1.8,
       dark: isDark ? 0.2 : 0.15,
@@ -99,7 +103,7 @@ export default function ContactGlobe({ className = "" }: { className?: string })
       canvas.removeEventListener("pointercancel", onUp);
       globe.destroy();
     };
-  }, [isDark, reduceMotion]);
+  }, [isDark, reduceMotion, palette]);
 
   return (
     <canvas

@@ -14,14 +14,25 @@
     />
     <title>Gitesh — Software Engineer</title>
     <script>
-      // Apply the saved theme before first paint (default: dark) to avoid a flash.
+      // Apply saved mode + palette before first paint (defaults: dark, cyan) to avoid a flash.
       try {
         var t = localStorage.getItem("portfolio-v3-theme");
         var dark = t !== "light";
+        var names = ["cyan", "teal", "mono", "coral"];
+        var p = localStorage.getItem("portfolio-v3-palette");
+        if (names.indexOf(p) === -1) p = "cyan";
+        var bg = {
+          cyan: ["#f1f5f9", "#05070b"],
+          teal: ["#f2f7f5", "#060a09"],
+          mono: ["#f4f4f5", "#09090b"],
+          coral: ["#f4f6fb", "#070812"],
+        }[p];
         if (dark) document.documentElement.classList.add("dark");
-        document.documentElement.style.backgroundColor = dark ? "#05070b" : "#f8fafc";
+        document.documentElement.dataset.palette = p;
+        document.documentElement.style.backgroundColor = bg[dark ? 1 : 0];
       } catch (e) {
         document.documentElement.classList.add("dark");
+        document.documentElement.dataset.palette = "cyan";
         document.documentElement.style.backgroundColor = "#05070b";
       }
     </script>

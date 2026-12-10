@@ -34,7 +34,7 @@ export function Projects() {
         {/* Featured — wide, with travelling border beam */}
         <Reveal variant="up">
           <article className="group relative overflow-hidden rounded-xl border border-line/10 bg-panel shadow-float-lg md:grid md:grid-cols-2">
-            <BorderBeam size={140} duration={9} colorFrom="#22d3ee" colorTo="#a78bfa" borderWidth={1} />
+            <BorderBeam size={140} duration={9} colorFrom="rgb(var(--c-accent))" colorTo="rgb(var(--c-accent-deep))" borderWidth={1} />
             <div className="relative h-64 overflow-hidden md:h-auto md:min-h-[320px]">
               <ProjectVisual accent={featured.accent} slug={featured.id} />
             </div>

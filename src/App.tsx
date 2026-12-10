@@ -1,6 +1,7 @@
 import { MotionConfig } from "motion/react";
 import { techStrip } from "@/config/site";
 import { ThemeProvider } from "@/hooks/useTheme";
+import { PaletteProvider } from "@/hooks/usePalette";
 import InteractiveBackdrop from "@/components/InteractiveBackdrop";
 import { Navbar } from "@/components/Navbar";
 import { Marquee } from "@/components/magic/Marquee";
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
+      <PaletteProvider>
         {/* Opaque gradient backdrop (no dot/particle layer — it competed
             with content). Content floats above it at z-10. */}
         <div
@@ -68,6 +70,7 @@ export default function App() {
         </main>
         <Footer />
         </div>
+      </PaletteProvider>
       </ThemeProvider>
     </MotionConfig>
   );

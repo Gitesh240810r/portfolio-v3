@@ -70,7 +70,7 @@ export function Hero() {
             {site.headlineTop}
           </motion.span>
           <motion.span
-            className="block font-sans text-[0.92em] font-normal normal-case italic tracking-normal text-accent dark:[text-shadow:0_0_28px_rgba(34,211,238,0.45)]"
+            className="block font-sans text-[0.92em] font-normal normal-case italic tracking-normal text-accent dark:[text-shadow:0_0_28px_rgb(var(--c-accent)_/_0.45)]"
             variants={lineVariant}
           >
             {site.headlineAccent}

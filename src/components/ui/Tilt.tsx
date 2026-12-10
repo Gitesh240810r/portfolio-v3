@@ -55,7 +55,7 @@ export function Tilt({
         className="pointer-events-none absolute inset-0 rounded-xl transition-opacity duration-300"
         style={{
           backgroundImage:
-            "radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgb(125 211 252 / 0.14), transparent 42%)",
+            "radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--c-accent) / 0.14), transparent 42%)",
           opacity: "var(--go, 0)",
         }}
       />

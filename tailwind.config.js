@@ -17,15 +17,15 @@ export default {
         line: "rgb(var(--c-line) / <alpha-value>)",
         fill: "rgb(var(--c-fill) / <alpha-value>)",
         accent: {
-          DEFAULT: "#22d3ee",
+          DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
           soft: "rgb(var(--c-accent-soft) / <alpha-value>)",
-          deep: "#0891b2",
+          deep: "rgb(var(--c-accent-deep) / <alpha-value>)",
         },
       },
       boxShadow: {
         float: "0 1px 2px rgb(0 0 0 / 0.08), 0 16px 40px -16px rgb(0 0 0 / 0.45)",
         "float-lg": "0 2px 4px rgb(0 0 0 / 0.08), 0 24px 56px -20px rgb(0 0 0 / 0.55)",
-        glow: "0 8px 24px -8px rgb(34 211 238 / 0.55)",
+        glow: "0 8px 24px -8px rgb(var(--c-accent) / 0.55)",
       },
       fontFamily: {
         cyber: ["Orbitron", "sans-serif"],

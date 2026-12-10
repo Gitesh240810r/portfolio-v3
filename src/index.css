@@ -17,6 +17,8 @@
   --c-muted: 100 116 139;
   --c-line: 15 23 42;
   --c-fill: 15 23 42;
+  --c-accent: 34 211 238;
+  --c-accent-deep: 8 145 178;
   --c-accent-soft: 3 105 161;
 }
 
@@ -30,7 +32,90 @@
   --c-muted: 148 163 184;
   --c-line: 255 255 255;
   --c-fill: 255 255 255;
+  --c-accent: 34 211 238;
+  --c-accent-deep: 8 145 178;
   --c-accent-soft: 125 211 252;
+}
+
+/* Palette variants — data-palette on <html> swaps every token at once (Omarchy-style).
+   Base above is "cyan"; these override per palette, per colour mode. */
+:root[data-palette="teal"] {
+  --c-page: 242 247 245;
+  --c-panel: 255 255 255;
+  --c-raised: 230 239 233;
+  --c-fg: 14 21 18;
+  --c-mist: 71 90 82;
+  --c-muted: 102 118 110;
+  --c-line: 14 21 18;
+  --c-fill: 14 21 18;
+  --c-accent: 45 212 191;
+  --c-accent-deep: 13 148 136;
+  --c-accent-soft: 15 118 110;
+}
+.dark[data-palette="teal"] {
+  --c-page: 6 10 9;
+  --c-panel: 11 18 16;
+  --c-raised: 17 26 23;
+  --c-fg: 238 246 242;
+  --c-mist: 157 184 173;
+  --c-muted: 125 147 138;
+  --c-line: 238 246 242;
+  --c-fill: 238 246 242;
+  --c-accent: 45 212 191;
+  --c-accent-deep: 13 148 136;
+  --c-accent-soft: 94 234 212;
+}
+:root[data-palette="mono"] {
+  --c-page: 244 244 245;
+  --c-panel: 255 255 255;
+  --c-raised: 244 244 245;
+  --c-fg: 9 9 11;
+  --c-mist: 82 82 91;
+  --c-muted: 113 113 122;
+  --c-line: 9 9 11;
+  --c-fill: 9 9 11;
+  --c-accent: 24 24 27;
+  --c-accent-deep: 39 39 42;
+  --c-accent-soft: 24 24 27;
+}
+.dark[data-palette="mono"] {
+  --c-page: 9 9 11;
+  --c-panel: 24 24 27;
+  --c-raised: 39 39 42;
+  --c-fg: 250 250 250;
+  --c-mist: 161 161 170;
+  --c-muted: 140 140 148;
+  --c-line: 250 250 250;
+  --c-fill: 250 250 250;
+  --c-accent: 250 250 250;
+  --c-accent-deep: 212 212 216;
+  --c-accent-soft: 228 228 231;
+}
+:root[data-palette="coral"] {
+  --c-page: 244 246 251;
+  --c-panel: 255 255 255;
+  --c-raised: 233 237 246;
+  --c-fg: 20 23 43;
+  --c-mist: 71 79 99;
+  --c-muted: 107 114 133;
+  --c-line: 20 23 43;
+  --c-fill: 20 23 43;
+  --c-accent: 251 146 60;
+  --c-accent-deep: 234 88 12;
+  --c-accent-soft: 194 65 12;
+}
+.dark[data-palette="coral"] {
+  --c-page: 7 8 18;
+  --c-panel: 13 16 32;
+  --c-raised: 19 24 46;
+  --c-fg: 238 240 250;
+  --c-mist: 166 173 196;
+  --c-muted: 141 148 171;
+  --c-line: 238 240 250;
+  --c-fill: 238 240 250;
+  --c-accent: 251 146 60;
+  --c-accent-deep: 234 88 12;
+  --c-accent-soft: 253 186 116;
 }
 
 @layer base {
@@ -45,13 +130,13 @@
   }
 
   ::selection {
-    background-color: #22d3ee;
+    background-color: rgb(var(--c-accent));
     color: #05070b;
   }
 
   /* Visible focus everywhere (never remove focus rings) */
   :focus-visible {
-    outline: 2px solid #22d3ee;
+    outline: 2px solid rgb(var(--c-accent-deep));
     outline-offset: 2px;
   }
 

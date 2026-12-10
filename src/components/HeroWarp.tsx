@@ -3,6 +3,8 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useTheme } from "@/hooks/useTheme";
+import { usePalette } from "@/hooks/usePalette";
+import { WARP_PALETTES, type PaletteName } from "@/lib/palettes";
 
 /**
  * Full-hero hyperspace warp.
@@ -27,10 +29,8 @@ interface WarpStar {
   tint: THREE.Color;
 }
 
-function spawnStar(theme: "dark" | "light"): WarpStar {
-  const darkPalette = ["#ffffff", "#bae6fd", "#7dd3fc", "#e0f2fe"];
-  const lightPalette = ["#0369a1", "#0284c7", "#0891b2", "#075985"];
-  const palette = theme === "dark" ? darkPalette : lightPalette;
+function spawnStar(theme: "dark" | "light", paletteName: PaletteName): WarpStar {
+  const palette = WARP_PALETTES[paletteName][theme];
   return {
     angle: Math.random() * Math.PI * 2,
     // Log-uniform radius: steady flow through the tunnel mouth.
@@ -44,15 +44,16 @@ function spawnStar(theme: "dark" | "light"): WarpStar {
 function WarpField() {
   const reduceMotion = usePrefersReducedMotion();
   const { theme } = useTheme();
+  const { palette } = usePalette();
   const isDark = theme === "dark";
   const scrollVelRef = useRef(0);
   const invalidate = useThree((s) => s.invalidate);
 
   const stars = useMemo<WarpStar[]>(
-    () => Array.from({ length: STAR_COUNT }, () => spawnStar(theme)),
-    // Re-tint on theme change; initial spawn uses the mount theme.
+    () => Array.from({ length: STAR_COUNT }, () => spawnStar(theme, palette)),
+    // Re-tint on theme/palette change; initial spawn uses the mount values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [theme],
+    [theme, palette],
   );
 
   const geometry = useMemo(() => {
@@ -144,7 +145,7 @@ function WarpField() {
     stars.forEach((star, i) => {
       star.radius *= Math.exp(delta * star.accel * boost);
       if (star.radius > MAX_RADIUS) {
-        Object.assign(star, spawnStar(theme));
+        Object.assign(star, spawnStar(theme, palette));
         star.radius = 0.15 + Math.random() * 0.5;
       }
       writeStar(i);

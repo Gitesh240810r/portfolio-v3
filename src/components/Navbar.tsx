@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { site } from "@/config/site";
 import { Container } from "@/components/ui/Section";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { PaletteSwitcher } from "@/components/PaletteSwitcher";
 
 const SECTIONS = [
   { id: "top", num: "00", label: "Intro" },
@@ -106,6 +107,7 @@ export function Navbar() {
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
 
+            <PaletteSwitcher />
             <ThemeToggle />
 
             <button

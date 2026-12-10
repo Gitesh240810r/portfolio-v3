@@ -175,7 +175,7 @@ export function Terminal({
       <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
         <span
           aria-hidden="true"
-          className="flex h-7 w-7 items-center justify-center rounded-md border border-cyan-300/40 bg-cyan-300/10 font-mono text-[11px] font-bold text-cyan-300"
+          className="flex h-7 w-7 items-center justify-center rounded-md border border-accent-soft/40 bg-accent-soft/10 font-mono text-[11px] font-bold text-accent-soft"
         >
           {">_"}
         </span>
@@ -192,7 +192,7 @@ export function Terminal({
       {headingTitle && (
         <div className="border-b border-white/10 px-5 py-5">
           {headingEyebrow && (
-            <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-cyan-300/80">{headingEyebrow}</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-accent-soft/80">{headingEyebrow}</p>
           )}
           <h2 className="mt-2 font-display text-3xl font-bold uppercase leading-tight tracking-wide text-slate-50 sm:text-4xl">
             {headingTitle}
@@ -208,7 +208,7 @@ export function Terminal({
         <div aria-hidden="true">
           {/* Welcome panel with ASCII wordmark */}
           <div className="mb-6 rounded-lg border border-white/10 bg-white/[0.02] p-5 sm:p-6">
-            <pre className="overflow-x-auto text-[9px] leading-[1.15] text-cyan-300 sm:text-[11px]">{LOGO_ART}</pre>
+            <pre className="overflow-x-auto text-[9px] leading-[1.15] text-accent-soft sm:text-[11px]">{LOGO_ART}</pre>
             <p className="mt-3 text-slate-300">
               Welcome to the portfolio CLI — a short introduction, in terminal form.
               Everything about how I work, in one scroll.
@@ -221,17 +221,17 @@ export function Terminal({
               <div key={entryIndex}>
                 {entry.prompt !== null && entry.prompt !== "" && (
                   <p className="inline-flex items-baseline gap-2 rounded-md border border-white/10 bg-white/[0.05] px-3 py-1.5 text-slate-100">
-                    <span className="shrink-0 font-bold text-cyan-300">{">_"}</span>
+                    <span className="shrink-0 font-bold text-accent-soft">{">_"}</span>
                     <span className="font-semibold">{entry.prompt}</span>
                     {entry.isPromptActive && (
-                      <span className="inline-block h-[1em] w-[0.55em] bg-cyan-300 align-[-0.12em] animate-pulse" />
+                      <span className="inline-block h-[1em] w-[0.55em] bg-accent-soft align-[-0.12em] animate-pulse" />
                     )}
                   </p>
                 )}
                 {entry.prompt === "" && entry.isPromptActive && (
                   <p className="inline-flex items-baseline gap-2 rounded-md border border-white/10 bg-white/[0.05] px-3 py-1.5 text-slate-100">
-                    <span className="mr-2 font-bold text-cyan-300">{">_"}</span>
-                    <span className="inline-block h-[1em] w-[0.55em] bg-cyan-300 align-[-0.12em] animate-pulse" />
+                    <span className="mr-2 font-bold text-accent-soft">{">_"}</span>
+                    <span className="inline-block h-[1em] w-[0.55em] bg-accent-soft align-[-0.12em] animate-pulse" />
                   </p>
                 )}
                 {entry.outputs.length > 0 && (

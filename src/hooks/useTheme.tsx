@@ -22,7 +22,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     const dark = theme === "dark";
     root.classList.toggle("dark", dark);
-    root.style.backgroundColor = dark ? "#05070b" : "#f8fafc";
+    // Page background colour is owned by PaletteProvider (palette × mode).
     try {
       localStorage.setItem(STORAGE_KEY, theme);
     } catch {
