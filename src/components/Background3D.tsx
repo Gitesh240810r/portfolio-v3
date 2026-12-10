@@ -1,122 +1,121 @@
-import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useMemo } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { useTheme } from "@/hooks/useTheme";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useTheme } from "@/hooks/useTheme";
 
 /**
- * Fixed full-viewport backdrop: a wide particle field, a faint floor grid,
- * and a few tiny wireframe polyhedra far behind the content. Deliberately
- * dim and slow so it never competes with foreground UI. Reduced-motion
- * visitors get no backdrop frame at all (frameloop="never" renders nothing
- * in this R3F version) — the page background shows through, by design.
+ * Fixed full-viewport backdrop: a particle-wave plane (a grid of points
+ * rolling in travelling sine waves, tilted to meet the horizon).
+ * Deliberately dim and slow so it never competes with foreground UI.
+ * Reduced-motion visitors get one still frame (frameloop="demand",
+ * invalidated on mount/theme change).
  */
 
-const BACKDROP_SHAPES: Array<{
-  kind: "tetrahedron" | "octahedron";
-  position: [number, number, number];
-  rotation: [number, number, number];
-  scale: number;
-  color: string;
-}> = [
-  { kind: "tetrahedron", position: [-8, 2.4, -5.5], rotation: [0.4, 0.2, 0], scale: 0.45, color: "#22d3ee" },
-  { kind: "octahedron", position: [-4.5, -1.8, -6.5], rotation: [0.2, 0.6, 0.1], scale: 0.35, color: "#a78bfa" },
-  { kind: "tetrahedron", position: [0.5, 3, -7], rotation: [0.1, 0.4, 0.3], scale: 0.55, color: "#38bdf8" },
-  { kind: "octahedron", position: [4.8, -2.2, -5], rotation: [0.5, 0.1, 0.2], scale: 0.4, color: "#22d3ee" },
-  { kind: "tetrahedron", position: [8.2, 1.6, -6], rotation: [0.3, 0.5, 0.4], scale: 0.38, color: "#a78bfa" },
-  { kind: "octahedron", position: [11, -0.8, -4.2], rotation: [0.2, 0.3, 0.5], scale: 0.3, color: "#38bdf8" },
-  { kind: "octahedron", position: [-11, -1.2, -4.5], rotation: [0.4, 0.2, 0.1], scale: 0.32, color: "#a78bfa" },
-];
+const COLS = 120;
+const ROWS = 64;
+const WIDTH = 34; // x: -17..17
+const DEPTH = 17; // z: -12..5 (local plane coords, before tilt)
+
+interface WaveData {
+  geometry: THREE.BufferGeometry;
+  baseX: Float32Array;
+  baseZ: Float32Array;
+  fades: Float32Array;
+}
+
+function waveHeight(x: number, z: number, t: number): number {
+  return Math.sin(x * 0.45 + t * 1.1) * 0.22 + Math.cos(z * 0.5 + t * 0.8) * 0.18;
+}
 
 function BackdropScene({ isDark, reduceMotion }: { isDark: boolean; reduceMotion: boolean }) {
-  const pointsRef = useRef<THREE.Group>(null);
-  const shapesRef = useRef<THREE.Group>(null);
+  const invalidate = useThree((s) => s.invalidate);
+  const camera = useThree((s) => s.camera);
 
-  const particles = useMemo(() => {
-    const count = 420;
+  const wave = useMemo<WaveData>(() => {
+    const count = COLS * ROWS;
     const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() * 2 - 1) * 11;
-      positions[i * 3 + 1] = (Math.random() * 2 - 1) * 5.5;
-      positions[i * 3 + 2] = -6 + Math.random() * 7;
+    const baseX = new Float32Array(count);
+    const baseZ = new Float32Array(count);
+    let i = 0;
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const x = -WIDTH / 2 + (col / (COLS - 1)) * WIDTH;
+        const z = -12 + (row / (ROWS - 1)) * DEPTH;
+        baseX[i] = x;
+        baseZ[i] = z;
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = waveHeight(x, z, 0);
+        positions[i * 3 + 2] = z;
+        i++;
+      }
     }
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    // Base copy lets useFrame displace a gentle sine wave (Particle Wave-style) without drift.
-    return { geometry, base: positions.slice() };
+    const attr = new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute("position", attr);
+    const colors = new Float32Array(count * 3);
+    const fades = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      const z = baseZ[i];
+      fades[i] = Math.max(0, Math.min((z + 12) / 3, (5 - z) / 2.5, 1));
+    }
+    geometry.setAttribute(
+      "color",
+      new THREE.BufferAttribute(colors, 3).setUsage(THREE.DynamicDrawUsage),
+    );
+    return { geometry, baseX, baseZ, fades };
   }, []);
 
-  // R3F does not auto-dispose a geometry passed in as a prop, so dispose it here.
   useEffect(() => {
-    return () => {
-      particles.geometry.dispose();
-    };
-  }, [particles]);
+    return () => wave.geometry.dispose();
+  }, [wave.geometry]);
 
-  useFrame((state, delta) => {
+  // Aim the elevated camera at the plane, tint points per theme (faded at
+  // the far/near edges), then draw the still frame for demand frameloop.
+  useEffect(() => {
+    camera.lookAt(0, 0, -2);
+    const colAttr = wave.geometry.getAttribute("color") as THREE.BufferAttribute;
+    const arr = colAttr.array as Float32Array;
+    const tint = new THREE.Color(isDark ? "#38bdf8" : "#0284c7");
+    const bg = new THREE.Color(isDark ? "#000000" : "#f8fafc");
+    for (let i = 0; i < wave.fades.length; i++) {
+      const f = wave.fades[i];
+      arr[i * 3] = bg.r + (tint.r - bg.r) * f;
+      arr[i * 3 + 1] = bg.g + (tint.g - bg.g) * f;
+      arr[i * 3 + 2] = bg.b + (tint.b - bg.b) * f;
+    }
+    colAttr.needsUpdate = true;
+    invalidate();
+  }, [invalidate, isDark, camera, wave]);
+
+  useFrame((state) => {
     if (reduceMotion) return;
     const t = state.clock.elapsedTime;
-    if (pointsRef.current) {
-      pointsRef.current.rotation.y += delta * 0.012;
-      pointsRef.current.rotation.x = Math.sin(t * 0.12) * 0.04;
-      // Gentle wave: displace each point's Y by a sine of its X (420 pts — trivial cost).
-      const attr = particles.geometry.getAttribute("position") as THREE.BufferAttribute;
-      const arr = attr.array as Float32Array;
-      for (let i = 0; i < attr.count; i++) {
-        arr[i * 3 + 1] = particles.base[i * 3 + 1] + Math.sin(particles.base[i * 3] * 0.45 + t * 0.6) * 0.12;
-      }
-      attr.needsUpdate = true;
+    const attr = wave.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const arr = attr.array as Float32Array;
+    for (let i = 0; i < wave.baseX.length; i++) {
+      arr[i * 3 + 1] = waveHeight(wave.baseX[i], wave.baseZ[i], t);
     }
-    if (shapesRef.current) {
-      shapesRef.current.position.y = Math.sin(t * 0.3) * 0.15;
-      shapesRef.current.children.forEach((child, index) => {
-        child.rotation.x += delta * (0.08 + index * 0.015);
-        child.rotation.y += delta * 0.12;
-      });
-    }
+    attr.needsUpdate = true;
   });
 
   return (
-    <>
-      <group ref={pointsRef}>
-        <points geometry={particles.geometry}>
-          <pointsMaterial
-            size={0.06}
-            color={isDark ? "#7dd3fc" : "#0891b2"}
-            transparent
-            opacity={isDark ? 0.6 : 0.5}
-            sizeAttenuation
-          />
-        </points>
-      </group>
-
-      <gridHelper
-        args={[36, 36, isDark ? "#164e63" : "#cbd5e1", isDark ? "#1e293b" : "#e2e8f0"]}
-        position={[0, -3.2, -3]}
-        material-transparent
-        material-opacity={0.18}
+    <points geometry={wave.geometry} position={[0, -0.6, 0]}>
+      <pointsMaterial
+        vertexColors
+        size={0.05}
+        sizeAttenuation
+        transparent
+        opacity={isDark ? 0.55 : 0.5}
+        depthWrite={false}
       />
-
-      <group ref={shapesRef}>
-        {BACKDROP_SHAPES.map((shape, i) => (
-          <mesh key={i} position={shape.position} rotation={shape.rotation} scale={shape.scale}>
-            {shape.kind === "tetrahedron" ? (
-              <tetrahedronGeometry args={[1]} />
-            ) : (
-              <octahedronGeometry args={[1]} />
-            )}
-            <meshBasicMaterial color={shape.color} wireframe transparent opacity={0.22} />
-          </mesh>
-        ))}
-      </group>
-    </>
+    </points>
   );
 }
 
 export default function Background3D() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
-
   const reduceMotion = usePrefersReducedMotion();
 
   return (
@@ -124,8 +123,8 @@ export default function Background3D() {
       <Canvas
         gl={{ antialias: false, alpha: true }}
         dpr={[1, 1.5]}
-        camera={{ position: [0, 0, 9], fov: 55 }}
-        frameloop={reduceMotion ? "never" : "always"}
+        frameloop={reduceMotion ? "demand" : "always"}
+        camera={{ position: [0, 3.4, 9.5], fov: 55 }}
         style={{ position: "absolute", inset: 0 }}
       >
         <BackdropScene isDark={isDark} reduceMotion={reduceMotion} />
