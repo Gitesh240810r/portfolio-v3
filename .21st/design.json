@@ -60,7 +60,7 @@
       "why": "User-requested light/dark toggle; single component classes serve both themes"
     },
     {
-      "choice": "Typography: Orbitron (cyber display, hero/logo), Oxanium (headings), Poppins (body), JetBrains Mono (labels) — installed locally via @fontsource; closest free equivalents to Envato modern-tech faces",
+      "choice": "Typography: Orbitron (cyber display, hero/logo), Oxanium (headings), Poppins (body), JetBrains Mono (labels) \u2014 installed locally via @fontsource; closest free equivalents to Envato modern-tech faces",
       "date": "2026-12-09",
       "why": "User asked for bolder techy/cyberpunk type; Envato fonts are paid license files and cannot be fetched"
     },
@@ -80,7 +80,7 @@
       "why": "Best-fit 3D for this dual-theme site without API-key/license dependency; all custom scenes are lazy, theme-aware, reduced-motion safe"
     },
     {
-      "choice": "Palette switcher expanded to 8 themes (Omarchy-style): cyan, teal, mono, coral + Tokyo Night, Catppuccin, Nord, Rosé Pine imported as CSS-variable token sets from their official published palettes (verified hex values; accent-deep/soft derived where unpublished). Magic UI scouted: no palette packs exist there; animated-theme-toggler is light/dark-only and would fight useTheme ownership, so not adopted. All palettes remain runtime-switchable via data-palette",
+      "choice": "Palette switcher expanded to 8 themes (Omarchy-style): cyan, teal, mono, coral + Tokyo Night, Catppuccin, Nord, Ros\u00e9 Pine imported as CSS-variable token sets from their official published palettes (verified hex values; accent-deep/soft derived where unpublished). Magic UI scouted: no palette packs exist there; animated-theme-toggler is light/dark-only and would fight useTheme ownership, so not adopted. All palettes remain runtime-switchable via data-palette",
       "date": "2026-12-10",
       "why": "User wanted more themes imported from a source; Omarchy's public theme catalog is the model, values taken from each theme's official palette repo"
     },
@@ -93,6 +93,16 @@
       "choice": "Backdrop texture is an ordered-dither bloom (DitherField): an 8x8 Bayer matrix at 2px cells renders two accent falloffs into one viewport-sized canvas, drawn only on resize/palette change. A second 3D scene (wireframe terrain) was built, rejected as too loud, and deleted; the dither adds depth without motion or an extra WebGL context.",
       "date": "2026-12-10",
       "why": "User: the 3D background was cluttering, suggested a dither effect instead. Canvas dither keeps the palette reactive and costs one draw per resize."
+    },
+    {
+      "choice": "Hero warp rebuilt in screen space: each star is an angle plus a radius from the vanishing point, with depth-proportional streaks and a small fixed spin; stars always stay in frame, so the field reads as a jump rather than sparse dust",
+      "date": "2026-12-10",
+      "why": "A 3D fly-through spends most of each star's life off-frame; the radial screen-space model keeps the frame populated and removes the 'whirlpool' caused by a large swirl term"
+    },
+    {
+      "choice": "Ordered-dither backdrop removed entirely; below-hero background is the 44px grid, two static accent blooms and the pointer-reactive glows",
+      "date": "2026-12-10",
+      "why": "User judged the halftone texture cheap-looking and it competed with the type and table rules; a quieter layered gradient keeps the page cohesive with the hero"
     }
   ],
   "evidence": [
