@@ -40,7 +40,8 @@ export default function App() {
           className="pointer-events-none fixed inset-0 z-0"
           style={{
             backgroundImage:
-              "radial-gradient(900px 520px at 12% -5%, rgb(var(--c-accent-soft) / 0.12), transparent 60%), radial-gradient(820px 500px at 92% 108%, rgb(var(--c-accent-soft) / 0.09), transparent 60%)",
+              "radial-gradient(circle, rgb(var(--c-fill) / 0.08) 1px, transparent 1.5px), radial-gradient(900px 520px at 12% -5%, rgb(var(--c-accent-soft) / 0.12), transparent 60%), radial-gradient(820px 500px at 92% 108%, rgb(var(--c-accent-soft) / 0.09), transparent 60%)",
+            backgroundSize: "22px 22px, auto, auto",
           }}
         />
         <div className="relative z-10">
