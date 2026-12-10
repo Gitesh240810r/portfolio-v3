@@ -83,6 +83,11 @@
       "choice": "Palette switcher expanded to 8 themes (Omarchy-style): cyan, teal, mono, coral + Tokyo Night, Catppuccin, Nord, Rosé Pine imported as CSS-variable token sets from their official published palettes (verified hex values; accent-deep/soft derived where unpublished). Magic UI scouted: no palette packs exist there; animated-theme-toggler is light/dark-only and would fight useTheme ownership, so not adopted. All palettes remain runtime-switchable via data-palette",
       "date": "2026-12-10",
       "why": "User wanted more themes imported from a source; Omarchy's public theme catalog is the model, values taken from each theme's official palette repo"
+    },
+    {
+      "choice": "Section-specific card languages instead of one repeated card: About is a two-column dark console (heading/wordmark/status rail + coloured Q&A mosaic), Skills is one instrument rack with segmented meters and per-discipline hue tokens, Projects pairs the featured product mock with three typographic specimen sheets, Services stays editorial rows, Contact channels are a single divided panel. Hero fills 100svh",
+      "date": "2026-12-10",
+      "why": "User feedback: cards read as repetitive clones, hero too short, About too linear with wasted width. Category hues use --c-hue-* tokens so coloured text stays AA in both modes"
     }
   ],
   "evidence": [
