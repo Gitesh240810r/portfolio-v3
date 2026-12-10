@@ -113,6 +113,11 @@
       "choice": "Terminal cursor now uses CSS @keyframes blink (1s step-end) with prefers-reduced-motion fallback; removed 'awaiting input' label since console is animation-only",
       "date": "2026-12-10",
       "why": "User requested blinking cursor without input affordance; animate-pulse was too soft, step-end blink reads as a real terminal cursor"
+    },
+    {
+      "choice": "Typeface system: Sora 600/700 display headings, Inter 400-600 body, JetBrains Mono 400/500/700 labels; Michroma (hero line 1) and Chakra Petch 700 (hero line 3 + logo) confined to hero/logo accents. Syne/Space Grotesk/DM Sans experiments discarded.",
+      "date": "2026-12-10",
+      "why": "Syne read cheap/artsy and collapsing to similar geometric sans faces made every role look identical and non-bold; squared tech character is kept only where it earns it (hero/logo), headings/body stay professional and clearly distinct. All used weights are actually loaded (mono 700 previously synthesized)."
     }
   ],
   "evidence": [
