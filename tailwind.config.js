@@ -30,12 +30,9 @@ export default {
         glow: "0 8px 24px -8px rgb(var(--c-accent) / 0.55)",
       },
       fontFamily: {
-        cyber: ["Orbitron", "sans-serif"],
-        display: ["Oxanium", "sans-serif"],
-        sans: ["Poppins", "system-ui", "sans-serif"],
-        mono: ["'JetBrains Mono'", "monospace"],
-        michroma: ["Michroma", "sans-serif"],
-        chakra: ["'Chakra Petch'", "sans-serif"],
+        display: ["Space Grotesk", "sans-serif"],
+        sans: ["DM Sans", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono", "monospace"],
       },
       keyframes: {
         marquee: {

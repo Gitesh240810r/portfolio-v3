@@ -60,7 +60,7 @@ export function Navbar() {
             <span className="font-mono text-lg font-bold text-accent" aria-hidden="true">
               &gt;_
             </span>
-            <span className="font-cyber text-xl font-bold uppercase tracking-widest text-fg">
+            <span className="font-display text-xl font-bold uppercase tracking-widest text-fg">
               {site.name}
             </span>
           </a>

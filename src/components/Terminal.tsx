@@ -248,10 +248,7 @@ export function Terminal({
                     className="inline-flex items-center gap-2 rounded-md border border-dashed border-white/15 bg-white/[0.02] px-3 py-2 text-slate-400 sm:col-span-2"
                   >
                     <span className="font-bold text-termaccent">{">_"}</span>
-                    <span className="inline-block h-[1em] w-[0.55em] bg-termaccent align-[-0.12em] animate-pulse" />
-                    <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-500">
-                      awaiting input
-                    </span>
+                    <span className="inline-block h-[1em] w-[0.55em] bg-termaccent align-[-0.12em] animate-blink" />
                   </p>
                 );
               }
@@ -274,7 +271,7 @@ export function Terminal({
                       <span>{entry.prompt}</span>
                       {entry.isPromptActive && (
                         <span
-                          className="inline-block h-[1em] w-[0.55em] align-[-0.12em] animate-pulse"
+                          className="inline-block h-[1em] w-[0.55em] align-[-0.12em] animate-blink"
                           style={{ backgroundColor: hue }}
                         />
                       )}
