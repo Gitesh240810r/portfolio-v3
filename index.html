@@ -18,7 +18,7 @@
       try {
         var t = localStorage.getItem("portfolio-v3-theme");
         var dark = t !== "light";
-        var names = ["cyan", "teal", "mono", "coral"];
+        var names = ["cyan", "teal", "mono", "coral", "tokyo", "catppuccin", "nord", "rosepine"];
         var p = localStorage.getItem("portfolio-v3-palette");
         if (names.indexOf(p) === -1) p = "cyan";
         var bg = {
@@ -26,6 +26,10 @@
           teal: ["#f2f7f5", "#060a09"],
           mono: ["#f4f4f5", "#09090b"],
           coral: ["#f4f6fb", "#070812"],
+          tokyo: ["#e6e7ed", "#1a1b26"],
+          catppuccin: ["#eff1f5", "#1e1e2e"],
+          nord: ["#eceff4", "#2e3440"],
+          rosepine: ["#faf4ed", "#232136"],
         }[p];
         if (dark) document.documentElement.classList.add("dark");
         document.documentElement.dataset.palette = p;

@@ -56,7 +56,7 @@ export function Projects() {
                 <button
                   type="button"
                   onClick={() => setSelected(featured)}
-                  className="group/btn inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-glow transition-colors hover:bg-accent-deep"
+                  className="group/btn inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-onaccent shadow-glow transition-colors hover:bg-accent-deep"
                 >
                   Inspect
                   <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />
