@@ -28,7 +28,7 @@ export function Projects() {
               Recent <span className="text-accent">builds</span>
             </>
           }
-          blurb="Open any card for the full case study — what it does, how it's built, and what's fictional. (Visuals here are designed placeholders; swap in real screenshots as you ship.)"
+          blurb="Open any card to inspect it — what it does, how it's built, and what's fictional. (Visuals here are designed placeholders; swap in real screenshots as you ship.)"
         />
 
         {/* Featured — wide, with travelling border beam */}
@@ -58,7 +58,7 @@ export function Projects() {
                   onClick={() => setSelected(featured)}
                   className="group/btn inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-glow transition-colors hover:bg-accent-deep"
                 >
-                  View case study
+                  Inspect
                   <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />
                 </button>
                 {featured.repoUrl && (
@@ -102,7 +102,7 @@ export function Projects() {
                     <TechChips tech={project.tech} limit={3} />
                   </div>
                   <span className="mt-6 inline-flex items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-muted transition-colors group-hover:text-accent-soft">
-                    Case study
+                    Inspect
                     <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
                 </div>
@@ -110,7 +110,7 @@ export function Projects() {
                 <button
                   type="button"
                   onClick={() => setSelected(project)}
-                  aria-label={`Open case study: ${project.title}`}
+                  aria-label={`Inspect ${project.title}`}
                   className="absolute inset-0 rounded-xl focus-visible:outline-offset-[-2px]"
                 />
               </article>
