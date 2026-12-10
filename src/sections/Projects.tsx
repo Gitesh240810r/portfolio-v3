@@ -33,7 +33,7 @@ export function Projects() {
 
         {/* Featured — wide, with travelling border beam */}
         <Reveal variant="up">
-          <article className="group relative overflow-hidden rounded-xl border border-line/10 bg-panel md:grid md:grid-cols-2">
+          <article className="group relative overflow-hidden rounded-xl border border-line/10 bg-panel shadow-float-lg md:grid md:grid-cols-2">
             <BorderBeam size={140} duration={9} colorFrom="#22d3ee" colorTo="#a78bfa" borderWidth={1} />
             <div className="relative h-64 overflow-hidden md:h-auto md:min-h-[320px]">
               <ProjectVisual accent={featured.accent} slug={featured.id} />
@@ -56,7 +56,7 @@ export function Projects() {
                 <button
                   type="button"
                   onClick={() => setSelected(featured)}
-                  className="group/btn inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-accent-deep"
+                  className="group/btn inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-glow transition-colors hover:bg-accent-deep"
                 >
                   View case study
                   <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />
@@ -82,7 +82,7 @@ export function Projects() {
             <Reveal key={project.id} delay={i * 0.07} variant="up" className="h-full">
               <Tilt className="h-full">
               <article
-                className={`group relative flex h-full flex-col overflow-hidden rounded-xl border border-line/10 bg-panel transition-all duration-300 hover:border-accent/50 ${restHover[i % restHover.length]}`}
+                className={`group relative flex h-full flex-col overflow-hidden rounded-xl border border-line/10 bg-panel shadow-float transition-all duration-300 hover:border-accent/50 ${restHover[i % restHover.length]}`}
               >
                 <div className="relative h-44 overflow-hidden">
                   <ProjectVisual accent={project.accent} slug={project.id} />

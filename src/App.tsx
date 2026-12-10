@@ -1,4 +1,3 @@
-import { Suspense, lazy } from "react";
 import { MotionConfig } from "motion/react";
 import { techStrip } from "@/config/site";
 import { ThemeProvider } from "@/hooks/useTheme";
@@ -11,9 +10,6 @@ import { Skills } from "@/sections/Skills";
 import { Projects } from "@/sections/Projects";
 import { Contact } from "@/sections/Contact";
 import { Footer } from "@/sections/Footer";
-
-// Three.js in a lazy chunk: the particle backdrop must not block first paint.
-const Background3D = lazy(() => import("@/components/Background3D"));
 
 function TechStrip() {
   return (
@@ -37,12 +33,16 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
-        <Suspense fallback={null}>
-          <Background3D />
-        </Suspense>
-
-        {/* Content above the fixed backdrop (z-0); without this layer the
-            body's opaque background paints over the -z-10 canvas. */}
+        {/* Opaque gradient backdrop (no dot/particle layer — it competed
+            with content). Content floats above it at z-10. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0"
+          style={{
+            backgroundImage:
+              "radial-gradient(900px 520px at 12% -5%, rgb(var(--c-accent-soft) / 0.12), transparent 60%), radial-gradient(820px 500px at 92% 108%, rgb(var(--c-accent-soft) / 0.09), transparent 60%)",
+          }}
+        />
         <div className="relative z-10">
         <a
           href="#main"

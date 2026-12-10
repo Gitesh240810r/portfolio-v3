@@ -67,7 +67,7 @@ export function Contact() {
                   href={c.href}
                   target={c.href.startsWith("http") ? "_blank" : undefined}
                   rel="noreferrer"
-                  className="group flex items-center gap-4 rounded-lg border border-line/10 bg-panel p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/60"
+                  className="group flex items-center gap-4 rounded-lg border border-line/10 bg-panel p-4 shadow-float transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/60"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-accent/30 bg-accent/10 text-accent">
                     <c.icon className="h-5 w-5" aria-hidden="true" />
@@ -86,7 +86,7 @@ export function Contact() {
               ))}
             </div>
 
-            <div className="mt-6 rounded-lg border border-accent/30 bg-gradient-to-br from-accent-deep/15 to-transparent p-6">
+            <div className="mt-6 rounded-lg border border-accent/30 bg-gradient-to-br from-accent-deep/15 to-transparent p-6 shadow-float">
               <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-accent-soft">
                 <Clock className="h-4 w-4" aria-hidden="true" /> Typical response
               </p>
@@ -98,7 +98,7 @@ export function Contact() {
               </p>
             </div>
 
-            <div className="mt-6 rounded-xl border border-line/10 bg-panel p-4">
+            <div className="mt-6 rounded-xl border border-line/10 bg-panel p-4 shadow-float">
               <div className="relative h-52">
                 <Suspense fallback={null}>
                   <ContactGlobe className="absolute inset-0" />
@@ -112,7 +112,7 @@ export function Contact() {
           </Reveal>
 
           <Reveal variant="right" delay={0.1} className="lg:col-span-7">
-            <form onSubmit={handleSubmit} onChange={() => setSent(false)} noValidate className="rounded-xl border border-line/10 bg-panel p-6 sm:p-8">
+            <form onSubmit={handleSubmit} onChange={() => setSent(false)} noValidate className="rounded-xl border border-line/10 bg-panel p-6 shadow-float-lg sm:p-8">
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="cf-name" className={labelClass}>Your name *</label>
@@ -178,7 +178,7 @@ export function Contact() {
 
               <button
                 type="submit"
-                className="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-6 py-3.5 font-semibold text-slate-950 transition-colors hover:bg-accent-deep sm:w-auto"
+                className="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-6 py-3.5 font-semibold text-slate-950 shadow-glow transition-colors hover:bg-accent-deep sm:w-auto"
               >
                 Compose email
                 <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />

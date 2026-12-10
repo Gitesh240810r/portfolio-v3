@@ -167,7 +167,7 @@ export function Terminal({
     <div
       ref={wrapperRef}
       className={cn(
-        "overflow-hidden rounded-xl border border-white/10 bg-[#0a0f16] text-slate-200 shadow-lg",
+        "overflow-hidden rounded-xl border border-white/10 bg-[#0a0f16] text-slate-200 shadow-float-lg",
         className,
       )}
     >

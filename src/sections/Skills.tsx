@@ -25,9 +25,9 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
   // so the bento doesn't read as six clones of one card.
   const isWatermark = !skill.featured && index % 3 === 2;
   const variantCls = skill.featured
-    ? "border-accent/30 bg-gradient-to-br from-panel to-accent-deep/10"
+    ? "border-accent/30 bg-gradient-to-br from-panel to-accent-deep/10 shadow-float-lg"
     : index % 3 === 1
-      ? "bg-transparent"
+      ? "bg-panel/50"
       : index % 3 === 2
         ? "bg-raised"
         : "bg-panel";
@@ -36,7 +36,7 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
     <div
       ref={ref}
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-xl border border-line/10 p-6 transition-all duration-300 hover:border-accent/50",
+        "group relative flex h-full flex-col overflow-hidden rounded-xl border border-line/10 p-6 shadow-float transition-all duration-300 hover:border-accent/50",
         slotHover[index % slotHover.length],
         variantCls,
       )}

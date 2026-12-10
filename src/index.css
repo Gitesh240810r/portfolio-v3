@@ -9,9 +9,9 @@
 */
 :root {
   color-scheme: light;
-  --c-page: 248 250 252;
+  --c-page: 241 245 249;
   --c-panel: 255 255 255;
-  --c-raised: 238 242 247;
+  --c-raised: 232 238 245;
   --c-fg: 15 23 42;
   --c-mist: 71 85 105;
   --c-muted: 100 116 139;
@@ -23,8 +23,8 @@
 .dark {
   color-scheme: dark;
   --c-page: 5 7 11;
-  --c-panel: 9 13 19;
-  --c-raised: 12 18 27;
+  --c-panel: 13 20 30;
+  --c-raised: 17 26 38;
   --c-fg: 248 250 252;
   --c-mist: 159 176 195;
   --c-muted: 148 163 184;

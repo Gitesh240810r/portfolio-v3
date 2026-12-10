@@ -90,7 +90,7 @@ export function Hero() {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            className="group inline-flex items-center gap-2 rounded-md bg-accent px-6 py-3 font-semibold text-slate-950 transition-colors hover:bg-accent-deep"
+            className="group inline-flex items-center gap-2 rounded-md bg-accent px-6 py-3 font-semibold text-slate-950 shadow-glow transition-colors hover:bg-accent-deep"
           >
             Start a project
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />

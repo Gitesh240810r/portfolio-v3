@@ -100,7 +100,7 @@ export function Navbar() {
 
             <a
               href="#contact"
-              className="hidden items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-accent-deep md:inline-flex"
+              className="hidden items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-slate-950 shadow-glow transition-colors hover:bg-accent-deep md:inline-flex"
             >
               Start a project
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
