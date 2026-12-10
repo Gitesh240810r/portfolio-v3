@@ -118,6 +118,11 @@
       "choice": "Typeface system: Sora 600/700 display headings, Inter 400-600 body, JetBrains Mono 400/500/700 labels; Michroma (hero line 1) and Chakra Petch 700 (hero line 3 + logo) confined to hero/logo accents. Syne/Space Grotesk/DM Sans experiments discarded.",
       "date": "2026-12-10",
       "why": "Syne read cheap/artsy and collapsing to similar geometric sans faces made every role look identical and non-bold; squared tech character is kept only where it earns it (hero/logo), headings/body stay professional and clearly distinct. All used weights are actually loaded (mono 700 previously synthesized)."
+    },
+    {
+      "choice": "Two-font system site-wide: Sora (400-800, display+body) and JetBrains Mono (400/500/700). Hero headline mixes weight/case/family within those two only: Sora 800 caps / Sora 500 lowercase accent / JetBrains Mono 700 caps. No serif, script or italic faces.",
+      "date": "2026-12-10",
+      "why": "User: maximum 2 fonts, no cursive. Earlier 3-font hero (serif italic) superseded; mixing is done with weight, case, colour and the mono family instead of extra typefaces."
     }
   ],
   "evidence": [
