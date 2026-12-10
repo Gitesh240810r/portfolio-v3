@@ -39,9 +39,10 @@ export default function App() {
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-0"
           style={{
+            // TEST variant (test/bg-grid): grid lines + dots mix. Main keeps dots-only until confirmed.
             backgroundImage:
-              "radial-gradient(circle, rgb(var(--c-fill) / 0.08) 1px, transparent 1.5px), radial-gradient(900px 520px at 12% -5%, rgb(var(--c-accent-soft) / 0.12), transparent 60%), radial-gradient(820px 500px at 92% 108%, rgb(var(--c-accent-soft) / 0.09), transparent 60%)",
-            backgroundSize: "22px 22px, auto, auto",
+              "radial-gradient(circle, rgb(var(--c-fill) / 0.05) 1px, transparent 1.5px), linear-gradient(to right, rgb(var(--c-fill) / 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--c-fill) / 0.055) 1px, transparent 1px), radial-gradient(900px 520px at 12% -5%, rgb(var(--c-accent-soft) / 0.12), transparent 60%), radial-gradient(820px 500px at 92% 108%, rgb(var(--c-accent-soft) / 0.09), transparent 60%)",
+            backgroundSize: "22px 22px, 44px 44px, 44px 44px, auto, auto",
           }}
         />
         <div className="relative z-10">
