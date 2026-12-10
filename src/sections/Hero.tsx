@@ -119,8 +119,18 @@ export function Hero() {
             <Clock className="h-4 w-4 text-accent-soft" aria-hidden="true" /> Responds {site.responseTime}
           </span>
         </Reveal>
-
       </Container>
+
+      {/* Scroll affordance — the hero fills the viewport, so signal there is more. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-5 hidden justify-center sm:flex"
+      >
+        <span className="flex flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted">
+          scroll
+          <span className="h-8 w-px animate-pulse bg-gradient-to-b from-accent/70 to-transparent" />
+        </span>
+      </div>
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { techStrip } from "@/config/site";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { PaletteProvider } from "@/hooks/usePalette";
 import InteractiveBackdrop from "@/components/InteractiveBackdrop";
+import DitherField from "@/components/DitherField";
 import { Navbar } from "@/components/Navbar";
 import { Marquee } from "@/components/magic/Marquee";
 import { Hero } from "@/sections/Hero";
@@ -40,14 +41,16 @@ export default function App() {
             with content). Content floats above it at z-10. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0"
+          className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
           style={{
-            // TEST variant (test/bg-grid): grid lines only (no dots) + WebGL shader layer below.
+            // Grid, then two static accent blooms. Over them: the ordered-dither
+            // field and the pointer-reactive glows.
             backgroundImage:
               "linear-gradient(to right, rgb(var(--c-fill) / 0.032) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--c-fill) / 0.032) 1px, transparent 1px), radial-gradient(900px 520px at 12% -5%, rgb(var(--c-accent-soft) / 0.12), transparent 60%), radial-gradient(820px 500px at 92% 108%, rgb(var(--c-accent-soft) / 0.09), transparent 60%)",
             backgroundSize: "44px 44px, 44px 44px, auto, auto",
           }}
         >
+          <DitherField />
           <InteractiveBackdrop className="absolute inset-0" />
         </div>
         <div className="relative z-10">

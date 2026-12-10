@@ -216,8 +216,9 @@ export function Terminal({
       </div>
 
       <div className="grid lg:grid-cols-12">
-        {/* Left rail — heading, wordmark, live status */}
-        <aside className="space-y-5 border-b border-white/10 p-5 sm:p-6 lg:col-span-4 lg:border-b-0 lg:border-r">
+        {/* Heading cell — first on every viewport, so the reader meets the
+            console's purpose before its metadata. */}
+        <div className="border-b border-white/10 p-5 sm:p-6 lg:col-span-4 lg:border-b-0 lg:border-r xl:col-span-3">
           {headingTitle && (
             <div>
               {headingEyebrow && (
@@ -233,45 +234,11 @@ export function Terminal({
               )}
             </div>
           )}
+        </div>
 
-          <div className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
-            <pre className="overflow-x-auto text-[7px] leading-[1.15] text-termaccent sm:text-[8px]">
-              {LOGO_ART}
-            </pre>
-            <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
-              Welcome to the portfolio CLI — everything about how I work, in one console.
-            </p>
-            <p className="mt-1.5 font-mono text-[10px] text-slate-500">v1.0.0 · react · three.js · motion</p>
-          </div>
-
-          <div className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">session</p>
-            <dl className="mt-3 space-y-2">
-              {STATUS_ROWS.map((row) => (
-                <div key={row.label} className="flex items-center justify-between gap-3">
-                  <dt className="font-mono text-[11px] text-slate-500">{row.label}</dt>
-                  <dd className="flex items-center gap-2 font-mono text-[11px] text-slate-200">
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: row.hue }} aria-hidden="true" />
-                    {row.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-3 flex flex-wrap gap-1.5 border-t border-white/10 pt-3">
-              {STACK.map((item) => (
-                <span
-                  key={item}
-                  className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-slate-400"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-          </div>
-        </aside>
-
-        {/* Right pane — Q&A mosaic */}
-        <div className="min-h-[420px] p-5 font-mono text-sm leading-relaxed sm:p-6 sm:text-[15px] lg:col-span-8">
+        {/* Q&A mosaic — follows the heading directly on mobile; spans both
+            rail rows on desktop. */}
+        <div className="min-h-[420px] p-5 font-mono text-sm leading-relaxed sm:p-6 sm:text-[15px] lg:col-span-8 lg:row-span-2 xl:col-span-9">
           <div aria-hidden="true" className="grid content-start gap-3 sm:grid-cols-2">
             {displayedEntries.map((entry, entryIndex) => {
               if (entry.prompt === "" && entry.isPromptActive) {
@@ -327,6 +294,53 @@ export function Terminal({
             })}
           </div>
           <span className="sr-only">{transcriptText}</span>
+        </div>
+
+        {/* Meta rail — wordmark + live session. Below the answers on mobile,
+            second row under the heading on desktop. */}
+        <div className="space-y-4 border-t border-white/10 p-5 sm:p-6 lg:col-span-4 lg:border-t-0 lg:border-r xl:col-span-3">
+          <div className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
+            {/* The wordmark is 53 monospace cells wide, so it scales to the
+                narrowest rail instead of wrapping glyphs or scrolling sideways.
+                `cqw` keeps it exact; the class size is the no-container fallback. */}
+            <div className="[container-type:inline-size]">
+              <pre
+                className="whitespace-pre text-[7px] leading-[1.15] text-termaccent sm:text-[8px]"
+                style={{ fontSize: "min(8px, calc(96cqw / 31.8))" }}
+              >
+                {LOGO_ART}
+              </pre>
+            </div>
+            <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
+              Welcome to the portfolio CLI — everything about how I work, in one console.
+            </p>
+            <p className="mt-1.5 font-mono text-[10px] text-slate-500">v1.0.0 · react · three.js · motion</p>
+          </div>
+
+          <div className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">session</p>
+            <dl className="mt-3 space-y-2">
+              {STATUS_ROWS.map((row) => (
+                <div key={row.label} className="flex items-center justify-between gap-3">
+                  <dt className="font-mono text-[11px] text-slate-500">{row.label}</dt>
+                  <dd className="flex items-center gap-2 font-mono text-[11px] text-slate-200">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: row.hue }} aria-hidden="true" />
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-3 flex flex-wrap gap-1.5 border-t border-white/10 pt-3">
+              {STACK.map((item) => (
+                <span
+                  key={item}
+                  className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-slate-400"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -91,8 +91,8 @@ function SkillRow({ skill }: { skill: Skill }) {
 // Projects grid, so sections stop sharing the same card language.
 export function Skills() {
   return (
-    <section id="skills" className="scroll-mt-24 border-t border-line/10 py-24 sm:py-32">
-      <Container>
+    <section id="skills" className="scroll-mt-24 border-t border-line/10 bg-panel/40 py-24 sm:py-32">
+      <Container wide>
         <SectionHeader
           index="03"
           eyebrow="Skills"
@@ -106,7 +106,7 @@ export function Skills() {
 
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
           <Reveal variant="up" className="lg:col-span-3">
-            <div className="rounded-lg border border-dashed border-line/15 p-6">
+            <div className="rounded-lg border border-dashed border-line/15 p-6 lg:sticky lg:top-28">
               <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-accent-soft">
                 <Rocket className="h-4 w-4" aria-hidden="true" />
                 always learning

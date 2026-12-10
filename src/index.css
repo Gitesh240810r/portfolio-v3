@@ -259,11 +259,15 @@
   html {
     scroll-behavior: smooth;
     background-color: rgb(var(--c-page));
+    /* Entrance animations translate panels sideways before they reveal; clip
+       at the root so that pre-reveal offset can never open a horizontal
+       scrollbar. `clip` (not `hidden`) keeps sticky positioning intact. */
+    overflow-x: clip;
   }
 
   body {
     @apply bg-page font-sans text-fg antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   ::selection {

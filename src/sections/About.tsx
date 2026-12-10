@@ -1,6 +1,6 @@
 import { principles } from "@/data/content";
-import { Container } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
+import { Container } from "@/components/ui/Section";
 import { Terminal as TerminalWindow } from "@/components/Terminal";
 
 // The About section *is* the console — heading, wordmark and status in the
@@ -49,7 +49,9 @@ const aboutLines = [
 export function About() {
   return (
     <section id="about" className="scroll-mt-24 py-24 sm:py-32">
-      <Container>
+      {/* The console is the one full-dashboard surface on the page, so it runs
+          wider than the prose sections and the Q&A mosaic gets the room. */}
+      <Container wide>
         <Reveal variant="up">
           <TerminalWindow
             title="gitesh@portfolio: ~"

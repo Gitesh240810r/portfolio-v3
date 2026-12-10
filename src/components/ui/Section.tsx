@@ -2,8 +2,21 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Reveal } from "./Reveal";
 
-export function Container({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-6xl px-5 sm:px-8", className)}>{children}</div>;
+export function Container({
+  children,
+  className,
+  wide = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Instrument surfaces (console, rack) run wider than the prose sections. */
+  wide?: boolean;
+}) {
+  return (
+    <div className={cn("mx-auto w-full px-5 sm:px-8", wide ? "max-w-[1400px]" : "max-w-6xl", className)}>
+      {children}
+    </div>
+  );
 }
 
 function Eyebrow({ index, label, className }: { index: string; label: string; className?: string }) {
