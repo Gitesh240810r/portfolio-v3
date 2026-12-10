@@ -30,10 +30,13 @@ export default {
         glow: "0 8px 24px -8px rgb(var(--c-accent) / 0.55)",
       },
       fontFamily: {
-        // Two families site-wide: Sora (display + body) and JetBrains Mono.
+        // Site-wide: Sora (display + body) and JetBrains Mono.
+        // Orbitron/Poppins are hero-headline only (user request).
         display: ["Sora", "sans-serif"],
         sans: ["Sora", "system-ui", "sans-serif"],
         mono: ["'JetBrains Mono'", "monospace"],
+        orbitron: ["Orbitron", "sans-serif"],
+        poppins: ["Poppins", "sans-serif"],
       },
       keyframes: {
         marquee: {

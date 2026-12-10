@@ -79,16 +79,16 @@ export function Hero() {
           animate="show"
           variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } } }}
         >
-          <motion.span className="block font-display font-extrabold uppercase tracking-[0.03em]" variants={lineVariant}>
+          <motion.span className="block font-orbitron font-extrabold uppercase tracking-[0.03em]" variants={lineVariant}>
             {site.headlineTop}
           </motion.span>
           <motion.span
-            className="block font-sans text-[0.94em] font-medium normal-case tracking-[-0.01em] text-accent-deep dark:text-accent dark:[text-shadow:0_0_28px_rgb(var(--c-accent)_/_0.45)]"
+            className="block font-poppins text-[0.94em] font-medium normal-case tracking-[-0.01em] text-accent-deep dark:text-accent dark:[text-shadow:0_0_28px_rgb(var(--c-accent)_/_0.45)]"
             variants={lineVariant}
           >
             {site.headlineAccent}
           </motion.span>
-          <motion.span className="block font-mono font-bold text-[0.6em] uppercase tracking-[0.08em] sm:text-[0.72em]" variants={lineVariant}>
+          <motion.span className="block font-orbitron font-bold text-[0.58em] uppercase tracking-[0.08em] sm:text-[0.7em]" variants={lineVariant}>
             {site.headlineBottom}
           </motion.span>
         </motion.h1>

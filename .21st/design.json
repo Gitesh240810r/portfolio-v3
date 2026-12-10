@@ -123,6 +123,11 @@
       "choice": "Two-font system site-wide: Sora (400-800, display+body) and JetBrains Mono (400/500/700). Hero headline mixes weight/case/family within those two only: Sora 800 caps / Sora 500 lowercase accent / JetBrains Mono 700 caps. No serif, script or italic faces.",
       "date": "2026-12-10",
       "why": "User: maximum 2 fonts, no cursive. Earlier 3-font hero (serif italic) superseded; mixing is done with weight, case, colour and the mono family instead of extra typefaces."
+    },
+    {
+      "choice": "Hero headline only: Orbitron 800 (line 1) / Poppins 500 upright lowercase (line 2) / Orbitron 700 (line 3). Rest of site stays Sora + JetBrains Mono.",
+      "date": "2026-12-10",
+      "why": "User selected 'Hero header only' for Orbitron+Poppins over keeping the strict two-font system; Orbitron's squared sci-fi caps are confined to the poster headline so body/headings stay professional, and Poppins is upright (no cursive)."
     }
   ],
   "evidence": [
