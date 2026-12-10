@@ -22,6 +22,7 @@ export default {
           deep: "rgb(var(--c-accent-deep) / <alpha-value>)",
         },
         onaccent: "rgb(var(--c-on-accent) / <alpha-value>)",
+        termaccent: "rgb(var(--c-terminal-accent) / <alpha-value>)",
       },
       boxShadow: {
         float: "0 1px 2px rgb(0 0 0 / 0.08), 0 16px 40px -16px rgb(0 0 0 / 0.45)",
