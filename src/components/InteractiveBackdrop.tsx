@@ -24,16 +24,19 @@ export default function InteractiveBackdrop({ className = "" }: { className?: st
       target.y = e.clientY / window.innerHeight - 0.5;
     };
 
-    const loop = () => {
+    const loop = (now: number) => {
       posA.x += (target.x * 130 - posA.x) * 0.07;
       posA.y += (target.y * 90 - posA.y) * 0.07;
       posB.x += (target.x * -80 - posB.x) * 0.04;
       posB.y += (target.y * -55 - posB.y) * 0.04;
+      // Slow idle drift so the backdrop feels alive even without mouse movement.
+      const driftX = Math.sin(now * 0.00021) * 18;
+      const driftY = Math.cos(now * 0.00017) * 12;
       if (glowA.current) {
-        glowA.current.style.transform = `translate(calc(-50% + ${posA.x.toFixed(1)}px), calc(-50% + ${posA.y.toFixed(1)}px))`;
+        glowA.current.style.transform = `translate(calc(-50% + ${(posA.x + driftX).toFixed(1)}px), calc(-50% + ${(posA.y + driftY).toFixed(1)}px))`;
       }
       if (glowB.current) {
-        glowB.current.style.transform = `translate(calc(-50% + ${posB.x.toFixed(1)}px), calc(-50% + ${posB.y.toFixed(1)}px))`;
+        glowB.current.style.transform = `translate(calc(-50% + ${(posB.x - driftX * 0.6).toFixed(1)}px), calc(-50% + ${(posB.y - driftY * 0.6).toFixed(1)}px))`;
       }
       raf = requestAnimationFrame(loop);
     };
@@ -50,12 +53,12 @@ export default function InteractiveBackdrop({ className = "" }: { className?: st
     <div aria-hidden="true" className={className}>
       <div
         ref={glowA}
-        className="absolute left-[72%] top-[18%] h-[560px] w-[560px] rounded-full bg-accent-soft/15 blur-[110px]"
+        className="absolute left-[72%] top-[18%] h-[560px] w-[560px] rounded-full bg-accent-soft/9 blur-[110px]"
         style={{ transform: "translate(-50%, -50%)" }}
       />
       <div
         ref={glowB}
-        className="absolute left-[12%] top-[78%] h-[440px] w-[440px] rounded-full bg-accent-deep/15 blur-[100px]"
+        className="absolute left-[12%] top-[78%] h-[440px] w-[440px] rounded-full bg-accent-deep/8 blur-[100px]"
         style={{ transform: "translate(-50%, -50%)" }}
       />
     </div>

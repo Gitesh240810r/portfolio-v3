@@ -46,9 +46,9 @@ export function About() {
             headingEyebrow="01 · About"
             headingTitle={
               <>
-                Engineer first,
+                Engineering student,
                 <br />
-                <span className="text-cyan-300">designer</span> second
+                freelance web developer
               </>
             }
             headingBlurb="I'm a software engineering student who takes freelance projects end to end — scoping, building, and handing over code your next developer can actually read."

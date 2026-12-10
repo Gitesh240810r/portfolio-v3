@@ -42,7 +42,7 @@ export default function App() {
           style={{
             // TEST variant (test/bg-grid): grid lines only (no dots) + WebGL shader layer below.
             backgroundImage:
-              "linear-gradient(to right, rgb(var(--c-fill) / 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--c-fill) / 0.05) 1px, transparent 1px), radial-gradient(900px 520px at 12% -5%, rgb(var(--c-accent-soft) / 0.12), transparent 60%), radial-gradient(820px 500px at 92% 108%, rgb(var(--c-accent-soft) / 0.09), transparent 60%)",
+              "linear-gradient(to right, rgb(var(--c-fill) / 0.032) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--c-fill) / 0.032) 1px, transparent 1px), radial-gradient(900px 520px at 12% -5%, rgb(var(--c-accent-soft) / 0.12), transparent 60%), radial-gradient(820px 500px at 92% 108%, rgb(var(--c-accent-soft) / 0.09), transparent 60%)",
             backgroundSize: "44px 44px, 44px 44px, auto, auto",
           }}
         >

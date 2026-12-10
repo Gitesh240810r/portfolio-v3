@@ -127,8 +127,8 @@ export function Skills() {
                 Always learning
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-mist">
-                Next on the bench: Rust + WebAssembly for compute-heavy
-                browser tools. Curious about shipping it for a client.
+                AI tools move monthly — I test what actually helps and fold it
+                into client work. Next on the bench: Rust + WebAssembly.
               </p>
             </div>
           </Reveal>

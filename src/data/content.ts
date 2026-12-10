@@ -168,4 +168,8 @@ export const principles = [
     title: "Ship, then verify",
     body: "Every change is built, type-checked, and smoke-tested before handover.",
   },
+  {
+    title: "AI-assisted, human-reviewed",
+    body: "I use AI for research and boilerplate; architecture, review, and testing stay mine. Tools change monthly — I keep up so clients don't pay for my learning curve.",
+  },
 ];

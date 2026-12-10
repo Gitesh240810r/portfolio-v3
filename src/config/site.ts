@@ -11,7 +11,7 @@ export const site = {
   headlineAccent: "reliable",
   headlineBottom: "web products",
   intro:
-    "I'm a software engineering student who ships clean, fast, maintainable web apps for freelance clients — React, TypeScript, and Node.js end to end.",
+    "I'm a software engineering student who ships clean, fast, maintainable web apps for freelance clients — React, TypeScript, and Node.js, AI-assisted and human-reviewed end to end.",
   email: "hello@example.com", // REPLACE
   location: "India · Remote worldwide", // REPLACE
   availability: "Available for freelance projects",

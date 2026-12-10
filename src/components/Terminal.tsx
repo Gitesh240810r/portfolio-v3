@@ -220,22 +220,22 @@ export function Terminal({
             {displayedEntries.map((entry, entryIndex) => (
               <div key={entryIndex}>
                 {entry.prompt !== null && entry.prompt !== "" && (
-                  <p className="flex items-baseline gap-2 text-slate-100">
+                  <p className="inline-flex items-baseline gap-2 rounded-md border border-white/10 bg-white/[0.05] px-3 py-1.5 text-slate-100">
                     <span className="shrink-0 font-bold text-cyan-300">{">_"}</span>
-                    <span>{entry.prompt}</span>
+                    <span className="font-semibold">{entry.prompt}</span>
                     {entry.isPromptActive && (
                       <span className="inline-block h-[1em] w-[0.55em] bg-cyan-300 align-[-0.12em] animate-pulse" />
                     )}
                   </p>
                 )}
                 {entry.prompt === "" && entry.isPromptActive && (
-                  <p className="text-slate-100">
+                  <p className="inline-flex items-baseline gap-2 rounded-md border border-white/10 bg-white/[0.05] px-3 py-1.5 text-slate-100">
                     <span className="mr-2 font-bold text-cyan-300">{">_"}</span>
                     <span className="inline-block h-[1em] w-[0.55em] bg-cyan-300 align-[-0.12em] animate-pulse" />
                   </p>
                 )}
                 {entry.outputs.length > 0 && (
-                  <div className="mt-1.5 space-y-1 border-l border-white/10 pl-3">
+                  <div className="mt-2.5 space-y-1 border-l border-white/10 pl-3">
                     {entry.outputs.map((outputText, outputIndex) => (
                       <p key={outputIndex} className="whitespace-pre-wrap text-slate-300">
                         {outputText}
