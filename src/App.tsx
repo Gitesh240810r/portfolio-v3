@@ -1,6 +1,7 @@
 import { MotionConfig } from "motion/react";
 import { techStrip } from "@/config/site";
 import { ThemeProvider } from "@/hooks/useTheme";
+import InteractiveBackdrop from "@/components/InteractiveBackdrop";
 import { Navbar } from "@/components/Navbar";
 import { Marquee } from "@/components/magic/Marquee";
 import { Hero } from "@/sections/Hero";
@@ -39,12 +40,14 @@ export default function App() {
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-0"
           style={{
-            // TEST variant (test/bg-grid): grid lines + dots mix. Main keeps dots-only until confirmed.
+            // TEST variant (test/bg-grid): grid lines only (no dots) + WebGL shader layer below.
             backgroundImage:
-              "radial-gradient(circle, rgb(var(--c-fill) / 0.05) 1px, transparent 1.5px), linear-gradient(to right, rgb(var(--c-fill) / 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--c-fill) / 0.055) 1px, transparent 1px), radial-gradient(900px 520px at 12% -5%, rgb(var(--c-accent-soft) / 0.12), transparent 60%), radial-gradient(820px 500px at 92% 108%, rgb(var(--c-accent-soft) / 0.09), transparent 60%)",
-            backgroundSize: "22px 22px, 44px 44px, 44px 44px, auto, auto",
+              "linear-gradient(to right, rgb(var(--c-fill) / 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--c-fill) / 0.05) 1px, transparent 1px), radial-gradient(900px 520px at 12% -5%, rgb(var(--c-accent-soft) / 0.12), transparent 60%), radial-gradient(820px 500px at 92% 108%, rgb(var(--c-accent-soft) / 0.09), transparent 60%)",
+            backgroundSize: "44px 44px, 44px 44px, auto, auto",
           }}
-        />
+        >
+          <InteractiveBackdrop className="absolute inset-0" />
+        </div>
         <div className="relative z-10">
         <a
           href="#main"

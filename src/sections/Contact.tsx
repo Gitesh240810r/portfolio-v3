@@ -99,7 +99,7 @@ export function Contact() {
             </div>
 
             <div className="mt-6 rounded-xl border border-line/10 bg-panel p-4 shadow-float">
-              <div className="relative h-52">
+              <div className="relative mx-auto aspect-square w-full max-w-[300px]">
                 <Suspense fallback={null}>
                   <ContactGlobe className="absolute inset-0" />
                 </Suspense>

@@ -1,104 +1,118 @@
-import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import * as THREE from "three";
+import { useEffect, useRef } from "react";
+import createGlobe from "cobe";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useTheme } from "@/hooks/useTheme";
 
 /**
- * Wireframe globe with a dotted surface and one orbiting satellite —
- * the "remote, worldwide" visual for the Contact section.
- * Reduced-motion: demand frameloop (one still frame, invalidated on theme change).
+ * Cobe dotted globe (the component behind 21st's "Globe Pulse" listings):
+ * continent dots, location markers with arcs from India, slow auto-rotation
+ * plus drag-to-spin. Reduced-motion visitors get one still frame.
+ * Square container required — Contact keeps it aspect-square.
  */
 
-function GlobeScene() {
-  const group = useRef<THREE.Group>(null);
-  const orbit = useRef<THREE.Group>(null);
+const MARKERS = [
+  { location: [21.1, 78.5] as [number, number], size: 0.07 }, // India
+  { location: [37.8, -122.4] as [number, number], size: 0.045 }, // San Francisco
+  { location: [51.5, -0.1] as [number, number], size: 0.045 }, // London
+  { location: [35.7, 139.7] as [number, number], size: 0.04 }, // Tokyo
+  { location: [-33.9, 151.2] as [number, number], size: 0.035 }, // Sydney
+];
+
+const ARCS = [
+  { from: [21.1, 78.5] as [number, number], to: [51.5, -0.1] as [number, number] },
+  { from: [21.1, 78.5] as [number, number], to: [37.8, -122.4] as [number, number] },
+  { from: [21.1, 78.5] as [number, number], to: [35.7, 139.7] as [number, number] },
+];
+
+export default function ContactGlobe({ className = "" }: { className?: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduceMotion = usePrefersReducedMotion();
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  const invalidate = useThree((s) => s.invalidate);
 
-  const points = useMemo(() => {
-    const count = 260;
-    const positions = new Float32Array(count * 3);
-    const golden = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < count; i++) {
-      const y = 1 - (i / (count - 1)) * 2;
-      const r = Math.sqrt(Math.max(0, 1 - y * y));
-      const theta = golden * i;
-      positions[i * 3] = Math.cos(theta) * r * 1.16;
-      positions[i * 3 + 1] = y * 1.16;
-      positions[i * 3 + 2] = Math.sin(theta) * r * 1.16;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    let phi = 2.0;
+    let raf = 0;
+    let dragging = false;
+    let lastX = 0;
+
+    const globe = createGlobe(canvas, {
+      width: 720,
+      height: 720,
+      phi,
+      theta: 0.18,
+      mapSamples: 12000,
+      mapBrightness: isDark ? 8 : 1.6,
+      baseColor: isDark ? [0.1, 0.28, 0.42] : [0.7, 0.84, 0.94],
+      markerColor: isDark ? [0.25, 0.85, 0.95] : [0.03, 0.55, 0.7],
+      glowColor: isDark ? [0.15, 0.5, 0.75] : [0.55, 0.8, 0.95],
+      markers: MARKERS,
+      arcs: ARCS,
+      arcColor: isDark ? [0.35, 0.8, 0.95] : [0.05, 0.6, 0.78],
+      arcWidth: 0.5,
+      diffuse: isDark ? 2 : 1.8,
+      dark: isDark ? 0.2 : 0.15,
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    });
+
+    if (!reduceMotion) {
+      const loop = () => {
+        if (!dragging) phi += 0.0045;
+        globe.update({ phi });
+        raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
     }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    return geometry;
-  }, []);
 
-  useEffect(() => {
-    return () => points.dispose();
-  }, [points]);
+    const onDown = (e: PointerEvent) => {
+      dragging = true;
+      lastX = e.clientX;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = "grabbing";
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!dragging) return;
+      phi += (e.clientX - lastX) * 0.005;
+      lastX = e.clientX;
+      if (reduceMotion) globe.update({ phi });
+    };
+    const onUp = () => {
+      dragging = false;
+      canvas.style.cursor = reduceMotion ? "" : "grab";
+    };
 
-  useEffect(() => {
-    invalidate();
-  }, [invalidate, isDark]);
+    if (!reduceMotion) {
+      canvas.addEventListener("pointerdown", onDown);
+      canvas.addEventListener("pointermove", onMove);
+      canvas.addEventListener("pointerup", onUp);
+      canvas.addEventListener("pointercancel", onUp);
+    }
 
-  useFrame((_, delta) => {
-    if (reduceMotion) return;
-    if (group.current) group.current.rotation.y += delta * 0.14;
-    if (orbit.current) orbit.current.rotation.y += delta * 0.55;
-  });
-
-  const wireColor = isDark ? "#22d3ee" : "#0891b2";
-  const dotColor = isDark ? "#7dd3fc" : "#0369a1";
+    return () => {
+      cancelAnimationFrame(raf);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
+      globe.destroy();
+    };
+  }, [isDark, reduceMotion]);
 
   return (
-    <group>
-      <group ref={group}>
-        {/* Solid core */}
-        <mesh>
-          <sphereGeometry args={[0.62, 32, 32]} />
-          <meshBasicMaterial color="#0a0f16" />
-        </mesh>
-        {/* Wireframe shell */}
-        <mesh>
-          <icosahedronGeometry args={[1.15, 2]} />
-          <meshBasicMaterial color={wireColor} wireframe transparent opacity={isDark ? 0.3 : 0.4} />
-        </mesh>
-        {/* Dotted surface */}
-        <points geometry={points}>
-          <pointsMaterial color={dotColor} size={0.045} sizeAttenuation transparent opacity={0.9} />
-        </points>
-      </group>
-
-      {/* Orbit ring + satellite */}
-      <group ref={orbit} rotation={[1.15, 0, 0.25]}>
-        <mesh>
-          <torusGeometry args={[1.55, 0.012, 8, 96]} />
-          <meshBasicMaterial color={wireColor} transparent opacity={0.55} />
-        </mesh>
-        <mesh position={[1.55, 0, 0]}>
-          <sphereGeometry args={[0.055, 16, 16]} />
-          <meshBasicMaterial color={dotColor} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
-
-export default function ContactGlobe({ className = "" }: { className?: string }) {
-  const reduceMotion = usePrefersReducedMotion();
-  return (
-    <div className={className} aria-hidden="true">
-      <Canvas
-        frameloop={reduceMotion ? "demand" : "always"}
-        dpr={[1, 1.75]}
-        camera={{ position: [0, 0, 4.2], fov: 40 }}
-        gl={{ antialias: true, alpha: true }}
-        style={{ position: "absolute", inset: 0 }}
-      >
-        <GlobeScene />
-      </Canvas>
-    </div>
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className={className}
+      style={{
+        display: "block",
+        width: "100%",
+        height: "100%",
+        cursor: reduceMotion ? undefined : "grab",
+        touchAction: "pan-y",
+      }}
+    />
   );
 }

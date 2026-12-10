@@ -6,6 +6,7 @@ import { skillIcons } from "@/components/ui/SkillIcon";
 import { Container, SectionHeader } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/cn";
+import { Tilt } from "@/components/ui/Tilt";
 
 // Varied-but-subtle hover per slot (bento positions differ, so motion differs too).
 const slotHover = [
@@ -33,6 +34,7 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
         : "bg-panel";
 
   return (
+    <Tilt className="h-full" max={3}>
     <div
       ref={ref}
       className={cn(
@@ -87,6 +89,7 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
         />
       </div>
     </div>
+    </Tilt>
   );
 }
 

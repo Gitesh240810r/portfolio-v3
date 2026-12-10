@@ -80,7 +80,7 @@ export function Projects() {
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           {rest.map((project, i) => (
             <Reveal key={project.id} delay={i * 0.07} variant="up" className="h-full">
-              <Tilt className="h-full">
+              <Tilt className="h-full" max={5}>
               <article
                 className={`group relative flex h-full flex-col overflow-hidden rounded-xl border border-line/10 bg-panel shadow-float transition-all duration-300 hover:border-accent/50 ${restHover[i % restHover.length]}`}
               >
