@@ -52,7 +52,7 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-page"
       />
 
-      <Container className="relative flex flex-col items-center text-center">
+      <Container className="relative flex max-w-5xl flex-col items-center text-center">
         <Reveal variant="fade">
           <span className="inline-flex items-center gap-2.5 rounded-full border border-line/10 bg-panel/70 px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-mist backdrop-blur">
             <span className="h-2 w-2 rounded-full bg-accent ring-4 ring-accent/20" aria-hidden="true" />
@@ -61,7 +61,7 @@ export function Hero() {
         </Reveal>
 
         <motion.h1
-          className="mt-8 text-5xl leading-[1.08] text-fg sm:text-7xl lg:text-8xl"
+          className="mt-8 text-5xl leading-[1.08] text-fg sm:text-6xl lg:text-7xl"
           initial="hidden"
           animate="show"
           variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } } }}

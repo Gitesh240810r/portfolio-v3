@@ -69,7 +69,6 @@ export function Terminal({
   className,
 }: TerminalProps): JSX.Element {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
   const inView = useInView(wrapperRef, { once: true, margin: "-80px" });
   const shouldReduceMotion = useReducedMotion() ?? false;
   const [visibleEntries, setVisibleEntries] = useState<VisibleEntry[]>([]);
@@ -85,15 +84,6 @@ export function Terminal({
       ...(line.output ?? []),
     ])
     .join("\n");
-
-  // Follow the newest output only while the reader is already at the bottom —
-  // never yank someone who scrolled up to re-read back down.
-  useEffect(() => {
-    const body = bodyRef.current;
-    if (body && body.scrollHeight - body.scrollTop - body.clientHeight < 80) {
-      body.scrollTop = body.scrollHeight;
-    }
-  }, [displayedEntries]);
 
   // Content key prevents restarting the sequence for a fresh array literal with the same copy.
   const linesKey = JSON.stringify(lines);
@@ -214,13 +204,10 @@ export function Terminal({
       )}
 
       {/* Scrollable transcript */}
-      <div
-        ref={bodyRef}
-        className="h-[360px] overflow-y-auto scroll-smooth p-4 font-mono text-sm leading-relaxed sm:h-[480px] sm:p-5 sm:text-base"
-      >
+      <div className="min-h-[480px] p-5 font-mono text-sm leading-relaxed sm:min-h-[560px] sm:p-7 sm:text-base">
         <div aria-hidden="true">
           {/* Welcome panel with ASCII wordmark */}
-          <div className="mb-5 rounded-lg border border-white/10 bg-white/[0.02] p-4">
+          <div className="mb-6 rounded-lg border border-white/10 bg-white/[0.02] p-5 sm:p-6">
             <pre className="overflow-x-auto text-[9px] leading-[1.15] text-cyan-300 sm:text-[11px]">{LOGO_ART}</pre>
             <p className="mt-3 text-slate-300">
               Welcome to the portfolio CLI — a short introduction, in terminal form.

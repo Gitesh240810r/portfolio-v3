@@ -1,5 +1,4 @@
 import { principles } from "@/data/content";
-import { Container } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { Terminal as TerminalWindow } from "@/components/Terminal";
 
@@ -40,7 +39,7 @@ const aboutLines = [
 export function About() {
   return (
     <section id="about" className="scroll-mt-24 py-24 sm:py-32">
-      <Container>
+      <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8">
         <Reveal variant="up">
           <TerminalWindow
             title="gitesh@portfolio: ~"
@@ -56,7 +55,7 @@ export function About() {
             lines={aboutLines}
           />
         </Reveal>
-      </Container>
+      </div>
     </section>
   );
 }

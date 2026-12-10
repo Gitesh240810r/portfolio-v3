@@ -17,7 +17,7 @@ const Background3D = lazy(() => import("@/components/Background3D"));
 
 function TechStrip() {
   return (
-    <div className="border-y border-line/10 py-2 opacity-70" role="region" aria-label="Technologies">
+    <div className="border-y border-line/10 py-5 opacity-70 sm:py-6" role="region" aria-label="Technologies">
       <Marquee pauseOnHover repeat={3} className="[--duration:48s]">
         {techStrip.map((tech) => (
           <span
@@ -41,6 +41,9 @@ export default function App() {
           <Background3D />
         </Suspense>
 
+        {/* Content above the fixed backdrop (z-0); without this layer the
+            body's opaque background paints over the -z-10 canvas. */}
+        <div className="relative z-10">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-slate-950"
@@ -59,6 +62,7 @@ export default function App() {
           <Contact />
         </main>
         <Footer />
+        </div>
       </ThemeProvider>
     </MotionConfig>
   );

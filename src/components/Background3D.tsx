@@ -36,8 +36,8 @@ function BackdropScene({ isDark, reduceMotion }: { isDark: boolean; reduceMotion
     const count = 420;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() * 2 - 1) * 14;
-      positions[i * 3 + 1] = (Math.random() * 2 - 1) * 7;
+      positions[i * 3] = (Math.random() * 2 - 1) * 11;
+      positions[i * 3 + 1] = (Math.random() * 2 - 1) * 5.5;
       positions[i * 3 + 2] = -6 + Math.random() * 7;
     }
     const geometry = new THREE.BufferGeometry();
@@ -81,10 +81,10 @@ function BackdropScene({ isDark, reduceMotion }: { isDark: boolean; reduceMotion
       <group ref={pointsRef}>
         <points geometry={particles.geometry}>
           <pointsMaterial
-            size={0.045}
+            size={0.06}
             color={isDark ? "#7dd3fc" : "#0891b2"}
             transparent
-            opacity={isDark ? 0.55 : 0.5}
+            opacity={isDark ? 0.6 : 0.5}
             sizeAttenuation
           />
         </points>
@@ -94,7 +94,7 @@ function BackdropScene({ isDark, reduceMotion }: { isDark: boolean; reduceMotion
         args={[36, 36, isDark ? "#164e63" : "#cbd5e1", isDark ? "#1e293b" : "#e2e8f0"]}
         position={[0, -3.2, -3]}
         material-transparent
-        material-opacity={0.13}
+        material-opacity={0.18}
       />
 
       <group ref={shapesRef}>
@@ -105,7 +105,7 @@ function BackdropScene({ isDark, reduceMotion }: { isDark: boolean; reduceMotion
             ) : (
               <octahedronGeometry args={[1]} />
             )}
-            <meshBasicMaterial color={shape.color} wireframe transparent opacity={0.35} />
+            <meshBasicMaterial color={shape.color} wireframe transparent opacity={0.22} />
           </mesh>
         ))}
       </group>
@@ -120,7 +120,7 @@ export default function Background3D() {
   const reduceMotion = usePrefersReducedMotion();
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <Canvas
         gl={{ antialias: false, alpha: true }}
         dpr={[1, 1.5]}
